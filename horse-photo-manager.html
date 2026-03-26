@@ -1,0 +1,3852 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a3d1b">
+<meta name="apple-mobile-web-app-title" content="馬写真管理">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>馬写真管理システム - 北洋ホースクリニック</title>
+<style>
+:root {
+  --primary: #2c5f2d;
+  --primary-light: #4a8b4c;
+  --primary-dark: #1a3d1b;
+  --accent: #d4a843;
+  --bg: #f5f3ef;
+  --card: #ffffff;
+  --text: #2d2d2d;
+  --text-light: #6b6b6b;
+  --border: #e0ddd7;
+  --danger: #c0392b;
+  --success: #27ae60;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --radius: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* iOS touch fix: make all clickable elements respond */
+[onclick], [role="button"] { cursor: pointer; }
+
+html {
+  /* Prevent iOS 300ms tap delay */
+  touch-action: manipulation;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  padding-bottom: 80px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.header h1 { font-size: 18px; font-weight: 700; }
+.header .subtitle { font-size: 12px; opacity: 0.8; margin-top: 2px; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px 12px;
+  font-size: 10px;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: color 0.2s;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  min-height: 54px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.nav-item:active { opacity: 0.6; }
+.nav-item.active { color: var(--primary); }
+.nav-item svg { width: 26px; height: 26px; margin-bottom: 3px; }
+
+/* Pages */
+.page { display: none; padding: 16px; max-width: 800px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+}
+.btn:active { opacity: 0.7; transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-light); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: #c49a38; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #a93226; }
+.btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn-outline:hover { background: var(--primary); color: white; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-line { background: #06c755; color: white; }
+.btn-line:hover { background: #05b04c; }
+
+/* Form elements */
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 16px; /* 16px prevents iOS zoom on focus */
+  font-family: inherit;
+  transition: border-color 0.2s;
+  background: white;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b6b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-light); }
+.form-group { margin-bottom: 14px; }
+
+/* Photo grid */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 6px;
+}
+.photo-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.photo-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.photo-item:active { opacity: 0.8; }
+.photo-item .check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.photo-item.selected .check {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.photo-item.selected .check::after {
+  content: '✓';
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+.photo-item .horse-tag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  color: white;
+  font-size: 10px;
+  padding: 12px 6px 4px;
+  text-align: center;
+}
+
+/* Tags/chips */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid var(--border);
+  background: white;
+  touch-action: manipulation;
+  min-height: 36px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chip:active { opacity: 0.7; }
+.chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* Owner card */
+.owner-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  touch-action: manipulation;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.owner-card:active { opacity: 0.7; }
+.owner-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.owner-info h3 { font-size: 15px; }
+.owner-info p { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+
+/* Horse list item */
+.horse-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.horse-item:last-child { border-bottom: none; }
+.horse-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.horse-info { flex: 1; }
+.horse-info .name { font-weight: 600; font-size: 14px; }
+.horse-info .detail { font-size: 11px; color: var(--text-light); }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h2 { font-size: 18px; margin-bottom: 16px; }
+
+/* Selection bar */
+.selection-bar {
+  display: none;
+  position: fixed;
+  bottom: 68px;
+  left: 0;
+  right: 0;
+  background: var(--primary);
+  color: white;
+  padding: 10px 16px;
+  z-index: 99;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.selection-bar.active { display: flex; }
+.selection-bar .actions { display: flex; gap: 8px; }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.stat-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 12px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-card .value { font-size: 24px; font-weight: 700; color: var(--primary); }
+.stat-card .label { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+/* Upload area */
+.upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  min-height: 100px;
+}
+.upload-area:active {
+  border-color: var(--primary);
+  background: rgba(44,95,45,0.05);
+}
+.upload-area svg { width: 48px; height: 48px; color: var(--text-light); margin-bottom: 8px; }
+.upload-area p { color: var(--text-light); font-size: 14px; }
+
+/* Lightbox */
+.lightbox {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.95);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 95%; max-height: 80vh; object-fit: contain; border-radius: 4px; }
+.lightbox .close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 310;
+}
+.lightbox .photo-details {
+  color: white;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--text-light);
+}
+.empty-state svg { width: 64px; height: 64px; margin-bottom: 12px; opacity: 0.4; }
+.empty-state p { font-size: 14px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--primary-dark);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 400;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Section header */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.section-header h2 { font-size: 16px; font-weight: 700; }
+
+/* Month picker */
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  justify-content: center;
+}
+.month-selector .current { font-size: 16px; font-weight: 700; min-width: 120px; text-align: center; }
+.month-selector button {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border);
+  background: white; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation; -webkit-appearance: none;
+}
+.month-selector button:active { background: var(--bg); }
+
+/* Progress bar */
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-top: 8px; }
+.progress-bar .fill { height: 100%; background: var(--primary); transition: width 0.3s; border-radius: 2px; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--primary), var(--accent));
+  border-radius: 2px;
+}
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--primary);
+  z-index: 1;
+}
+.timeline-month {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.timeline-photos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.timeline-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.timeline-memo {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* Collage preview */
+.collage-preview {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin: 12px 0;
+}
+.collage-preview canvas {
+  width: 100%;
+  display: block;
+}
+.collage-options {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.collage-options .chip { font-size: 11px; padding: 4px 10px; }
+
+/* Growth horse selector */
+.horse-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.horse-select-card {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  min-height: 80px;
+}
+.horse-select-card:active { opacity: 0.7; }
+.horse-select-card.active {
+  border-color: var(--primary);
+  background: rgba(44,95,45,0.05);
+}
+.horse-select-card .horse-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.horse-select-card .name { font-size: 13px; font-weight: 600; }
+.horse-select-card .sub { font-size: 11px; color: var(--text-light); }
+
+/* Auto-identify */
+.auto-id-bar {
+  background: linear-gradient(135deg, #3a7bd5, #2c5f8a);
+  color: white;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.auto-id-bar h3 { font-size: 14px; margin-bottom: 8px; }
+.auto-id-result {
+  background: rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+}
+.auto-id-candidate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  min-height: 56px;
+}
+.auto-id-candidate:active { opacity: 0.7; }
+.auto-id-candidate.selected {
+  background: rgba(255,255,255,0.25);
+  border-color: rgba(255,255,255,0.5);
+}
+.auto-id-candidate .match-bar {
+  width: 60px;
+  height: 6px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.auto-id-candidate .match-bar .fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.auto-id-candidate .candidate-info { flex: 1; }
+.auto-id-candidate .candidate-name { font-weight: 600; font-size: 14px; }
+.auto-id-candidate .candidate-detail { font-size: 11px; opacity: 0.8; }
+.auto-id-candidate .match-pct { font-weight: 700; font-size: 16px; }
+.ref-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+.ref-photo-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.ref-photo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #3a7bd5;
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.analyzing-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Quick capture */
+.quick-capture-bar {
+  background: linear-gradient(135deg, var(--accent), #b8922e);
+  color: white;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.quick-capture-bar h3 { font-size: 14px; margin-bottom: 8px; }
+.quick-capture-selects {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.quick-capture-selects select {
+  flex: 1;
+  padding: 10px 8px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  min-height: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b6b6b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 24px;
+  color: #333;
+}
+.quick-capture-actions {
+  display: flex;
+  gap: 6px;
+}
+.btn-capture {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 48px;
+}
+.btn-capture:active {
+  background: rgba(255,255,255,0.4);
+  transform: scale(0.97);
+}
+.quick-capture-count {
+  font-size: 12px;
+  opacity: 0.85;
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* Share options */
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.share-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 50px;
+}
+.share-btn:active { opacity: 0.7; transform: scale(0.97); border-color: var(--primary); }
+.share-btn .share-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.share-btn .share-icon.line { background: #06c755; color: white; }
+.share-btn .share-icon.msg { background: #007aff; color: white; }
+.share-btn .share-icon.mail { background: #ea4335; color: white; }
+.share-btn .share-icon.native { background: var(--primary); color: white; }
+.share-btn .share-icon.download { background: var(--accent); color: white; }
+
+@media (min-width: 600px) {
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .timeline-photos { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>馬写真管理システム</h1>
+  <div class="subtitle">北洋ホースクリニック</div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Pages -->
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page active" id="page-home">
+  <div class="stats">
+    <div class="stat-card">
+      <div class="value" id="stat-owners">0</div>
+      <div class="label">馬主</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="stat-horses">0</div>
+      <div class="label">馬</div>
+    </div>
+    <div class="stat-card">
+      <div class="value" id="stat-photos">0</div>
+      <div class="label">写真</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <h2>最近の写真</h2>
+  </div>
+  <div id="recent-photos" class="photo-grid"></div>
+  <div id="recent-empty" class="empty-state" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+    <p>写真がまだありません<br>「写真」タブからアップロードしてください</p>
+  </div>
+
+  <div class="section-header" style="margin-top:20px;">
+    <h2>馬主一覧</h2>
+    <button class="btn btn-sm btn-primary" onclick="openOwnerModal()">+ 追加</button>
+  </div>
+  <div id="home-owners"></div>
+
+  <!-- Data Sync Section -->
+  <div class="card" style="margin-top:20px; border: 2px solid var(--accent);">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+      <h3 style="font-size:15px;">データ同期</h3>
+    </div>
+    <p style="font-size:12px; color:var(--text-light); margin-bottom:12px;">
+      PC・iPad・iPhone間でデータを共有できます。<br>エクスポートしたファイルを別の端末でインポートしてください。
+    </p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-accent" onclick="exportAllData()" style="flex:1;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        エクスポート
+      </button>
+      <button class="btn btn-outline" onclick="document.getElementById('import-file-input').click()" style="flex:1;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        インポート
+      </button>
+    </div>
+    <input type="file" id="import-file-input" accept=".json,.horsephoto" style="display:none" onchange="importAllData(event)">
+    <div id="sync-status" style="display:none; margin-top:8px; font-size:12px; padding:8px; border-radius:6px;"></div>
+    <p style="font-size:11px; color:var(--text-light); margin-top:8px;">
+      iCloud Drive・AirDrop・メールなどでファイルを別の端末に送れます
+    </p>
+  </div>
+
+  <!-- Google Drive Export Section -->
+  <div class="card" style="margin-top:12px; border: 2px solid #4285f4;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#4285f4" d="M12 2L2 19.5h20L12 2zm0 4l7 12H5l7-12z" opacity="0.8"/><path fill="#0F9D58" d="M2 19.5l3.5-6L12 2 5.5 13.5z" opacity="0.8"/><path fill="#F4B400" d="M22 19.5l-3.5-6L12 2l6.5 11.5z" opacity="0.8"/></svg>
+      <h3 style="font-size:15px;">Google Drive 書き出し</h3>
+    </div>
+    <p style="font-size:12px; color:var(--text-light); margin-bottom:12px;">
+      写真をフォルダ構成（馬主名/馬名/年月）のZIPファイルにまとめてダウンロード。<br>
+      Google Driveにアップロードすれば、PC・iPad・iPhoneどこからでも見れます。<br>
+      馬主さんのフォルダだけを共有すれば、馬主さんも写真を見れます。
+    </p>
+
+    <div class="form-group">
+      <label>書き出し対象</label>
+      <select id="gdrive-export-target" onchange="updateGdrivePreview()">
+        <option value="all">すべての馬主</option>
+      </select>
+    </div>
+
+    <div id="gdrive-preview" style="display:none; margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px; font-size:12px;">
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="exportForGoogleDrive()" style="background:#4285f4;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      ZIPファイルで書き出し
+    </button>
+    <div id="gdrive-status" style="display:none; margin-top:8px; font-size:12px; padding:8px; border-radius:6px;"></div>
+
+    <div style="margin-top:12px; padding:10px; background:#e8f0fe; border-radius:8px;">
+      <p style="font-size:12px; font-weight:600; color:#1a73e8; margin-bottom:6px;">Google Driveへのアップロード手順</p>
+      <p style="font-size:11px; color:#333; line-height:1.6;">
+        1. 上のボタンでZIPファイルをダウンロード<br>
+        2. ZIPを展開（解凍）する<br>
+        3. Google Drive（drive.google.com）を開く<br>
+        4. 「馬写真管理」フォルダごとアップロード<br>
+        5. 馬主さんに共有する場合：<br>
+        　馬主名のフォルダを右クリック →「共有」
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PHOTO PAGE ===== -->
+<div class="page" id="page-photos">
+
+  <!-- Auto-Identify Capture Mode -->
+  <div class="auto-id-bar" id="auto-id-bar">
+    <h3>自動識別モード - 撮影するだけで馬を判定</h3>
+    <p style="font-size:12px; opacity:0.8; margin-bottom:10px;">写真の色特徴を分析し、登録済みの馬から候補を提案します</p>
+    <div class="quick-capture-actions">
+      <button class="btn-capture" onclick="autoIdCapture()" style="border-color:rgba(255,255,255,0.5);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        カメラで撮影
+      </button>
+      <button class="btn-capture" onclick="autoIdSelectPhotos()" style="border-color:rgba(255,255,255,0.5);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        アルバムから選択
+      </button>
+    </div>
+    <input type="file" id="auto-id-camera" accept="image/*" capture="environment" style="display:none" onchange="handleAutoIdCapture(event)">
+    <input type="file" id="auto-id-album" accept="image/*" multiple style="display:none" onchange="handleAutoIdCapture(event)">
+    <div id="auto-id-results" style="display:none;"></div>
+  </div>
+
+  <!-- Quick Capture Mode -->
+  <div class="quick-capture-bar" id="quick-capture">
+    <h3>クイック撮影 - 撮ってすぐ振り分け</h3>
+    <div class="quick-capture-selects">
+      <select id="quick-owner" onchange="updateQuickHorses()">
+        <option value="">馬主</option>
+      </select>
+      <select id="quick-horse">
+        <option value="">馬</option>
+      </select>
+    </div>
+    <div class="quick-capture-actions">
+      <button class="btn-capture" onclick="quickCapture()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        カメラで撮影
+      </button>
+      <button class="btn-capture" onclick="quickSelectPhotos()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        アルバムから選択
+      </button>
+    </div>
+    <input type="file" id="quick-camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleQuickCapture(event)">
+    <input type="file" id="quick-album-input" accept="image/*" multiple style="display:none" onchange="handleQuickCapture(event)">
+    <div class="quick-capture-count" id="quick-capture-count" style="display:none;"></div>
+  </div>
+
+  <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p>後で振り分ける写真はここから<br><span style="font-size:12px;">アップロード後に馬主・馬を選択します</span></p>
+    <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="handleFileSelect(event)">
+  </div>
+
+  <!-- Upload progress -->
+  <div id="upload-progress" class="card" style="display:none;">
+    <p style="font-size:13px;">アップロード中... <span id="upload-count"></span></p>
+    <div class="progress-bar"><div class="fill" id="upload-fill"></div></div>
+  </div>
+
+  <!-- Assign modal for uploaded photos -->
+  <div id="assign-section" style="display:none;">
+    <div class="card">
+      <h3 style="font-size:15px; margin-bottom:10px;">写真の振り分け</h3>
+      <div class="form-group">
+        <label>馬主を選択</label>
+        <select id="assign-owner" onchange="updateAssignHorses()">
+          <option value="">-- 選択 --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>馬を選択</label>
+        <select id="assign-horse">
+          <option value="">-- 選択 --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>メモ（任意）</label>
+        <input type="text" id="assign-memo" placeholder="例：調教後、放牧中">
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-full" onclick="assignPhotos()">振り分け確定</button>
+        <button class="btn btn-outline btn-full" onclick="cancelAssign()">キャンセル</button>
+      </div>
+    </div>
+    <div id="pending-photos" class="photo-grid" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="section-header" style="margin-top:8px;">
+    <h2>写真一覧</h2>
+    <span style="font-size:12px; color:var(--text-light);" id="photo-count-label"></span>
+  </div>
+  <div class="filter-bar" id="photo-filter-bar"></div>
+  <div id="photo-gallery" class="photo-grid"></div>
+  <div id="gallery-empty" class="empty-state" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+    <p>写真がありません</p>
+  </div>
+</div>
+
+<!-- ===== OWNERS PAGE ===== -->
+<div class="page" id="page-owners">
+  <div class="section-header">
+    <h2>馬主・馬の管理</h2>
+    <button class="btn btn-sm btn-primary" onclick="openOwnerModal()">+ 馬主追加</button>
+  </div>
+  <div id="owners-list"></div>
+</div>
+
+<!-- ===== SEND PAGE (LINE / Messages / etc.) ===== -->
+<div class="page" id="page-line">
+  <div class="card" style="margin-bottom:16px;">
+    <h3 style="font-size:15px; margin-bottom:8px;">写真をメッセージで送信</h3>
+    <p style="font-size:13px; color:var(--text-light);">馬主さんごとに写真を選択し、メッセージと一緒にLINE・SMS・メールなどで送信します。</p>
+  </div>
+
+  <div class="month-selector">
+    <button onclick="changeLineMonth(-1)">◀</button>
+    <span class="current" id="line-month-label"></span>
+    <button onclick="changeLineMonth(1)">▶</button>
+  </div>
+
+  <div class="form-group">
+    <label>馬主を選択</label>
+    <select id="line-owner-select" onchange="loadLinePhotos()">
+      <option value="">-- 馬主を選択 --</option>
+    </select>
+  </div>
+
+  <div id="line-photos-container"></div>
+
+  <div id="line-selected-info" style="display:none;">
+    <div class="card" style="background:var(--primary); color:white; margin-bottom:12px;">
+      <p style="font-size:14px;"><strong id="line-selected-count">0</strong>枚選択中</p>
+    </div>
+
+    <!-- Message composition -->
+    <div class="card" style="margin-bottom:12px;">
+      <h4 style="font-size:14px; margin-bottom:10px;">メッセージを作成</h4>
+      <div class="form-group">
+        <label>定型文を挿入</label>
+        <select id="msg-template-select" onchange="insertMsgTemplate()">
+          <option value="">-- 定型文を選択 --</option>
+          <option value="monthly">月次写真送付</option>
+          <option value="growth">成長報告</option>
+          <option value="condition">体調報告</option>
+          <option value="training">調教報告</option>
+          <option value="season">季節のあいさつ</option>
+          <option value="thanks">お礼</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>送信メッセージ</label>
+        <textarea id="send-message" rows="4" placeholder="写真と一緒に送るメッセージを入力&#10;（空欄でも送信可能です）" oninput="updateMsgCopySection()"></textarea>
+      </div>
+      <div style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-outline" onclick="insertMsgSnippet('いつもお世話になっております。')">あいさつ</button>
+        <button class="btn btn-sm btn-outline" onclick="insertMsgSnippet('元気にしております。')">元気報告</button>
+        <button class="btn btn-sm btn-outline" onclick="insertMsgSnippet('ご確認ください。')">確認依頼</button>
+        <button class="btn btn-sm btn-outline" onclick="insertMsgSnippet('何かご質問があればお気軽にご連絡ください。')">質問案内</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="font-size:14px; margin-bottom:10px;">送信方法を選択</h4>
+      <div class="share-grid">
+        <button class="share-btn" onclick="shareNative()">
+          <div class="share-icon native">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </div>
+          共有メニュー
+        </button>
+        <button class="share-btn" onclick="shareToLine()">
+          <div class="share-icon line">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 5.82 2 10.5c0 2.83 1.74 5.33 4.35 6.87L5.5 22l4.08-2.22c.78.14 1.58.22 2.42.22 5.52 0 10-3.82 10-8.5S17.52 2 12 2z"/></svg>
+          </div>
+          LINE
+        </button>
+        <button class="share-btn" onclick="shareViaMessages()">
+          <div class="share-icon msg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          メッセージ
+        </button>
+        <button class="share-btn" onclick="shareViaEmail()">
+          <div class="share-icon mail">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          メール
+        </button>
+        <button class="share-btn" onclick="shareViaSMS()">
+          <div class="share-icon" style="background:#34c759; color:white;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          SMS
+        </button>
+        <button class="share-btn" onclick="downloadSelected()">
+          <div class="share-icon download">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          ダウンロード
+        </button>
+      </div>
+    </div>
+
+    <!-- Copy message button -->
+    <div id="msg-copy-section" style="display:none; margin-top:8px;">
+      <button class="btn btn-accent btn-full" onclick="copyMessageText()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        メッセージをコピー（貼り付け用）
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GROWTH PAGE ===== -->
+<div class="page" id="page-growth">
+  <div class="card" style="margin-bottom:16px;">
+    <h3 style="font-size:15px; margin-bottom:8px;">成長記録タイムライン</h3>
+    <p style="font-size:13px; color:var(--text-light);">馬ごとの写真を月別に並べて成長の変化を確認。1枚の画像にまとめてLINEで馬主さんに送れます。</p>
+  </div>
+
+  <div class="form-group">
+    <label>馬主を選択</label>
+    <select id="growth-owner-select" onchange="loadGrowthHorses()">
+      <option value="">-- 馬主を選択 --</option>
+    </select>
+  </div>
+
+  <div id="growth-horse-grid" class="horse-selector-grid"></div>
+
+  <div id="growth-timeline-container" style="display:none;">
+    <div class="section-header">
+      <h2 id="growth-horse-name"></h2>
+      <span style="font-size:12px; color:var(--text-light);" id="growth-photo-count"></span>
+    </div>
+
+    <div id="growth-timeline" class="timeline"></div>
+
+    <div id="growth-collage-section" class="card" style="display:none;">
+      <h3 style="font-size:15px; margin-bottom:8px;">成長記録画像を作成</h3>
+      <p style="font-size:12px; color:var(--text-light); margin-bottom:10px;">月ごとの代表写真を1枚の画像にまとめます。各月から1枚ずつ自動選択されます。</p>
+
+      <div class="form-group">
+        <label>レイアウト</label>
+        <div class="collage-options" id="collage-layout-options">
+          <div class="chip active" onclick="setCollageLayout('grid')" data-layout="grid">グリッド</div>
+          <div class="chip" onclick="setCollageLayout('horizontal')" data-layout="horizontal">横並び</div>
+          <div class="chip" onclick="setCollageLayout('vertical')" data-layout="vertical">縦並び</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>タイトル（任意）</label>
+        <input type="text" id="collage-title" placeholder="例：サクラスピードの成長記録" oninput="updateCollagePreview()">
+      </div>
+
+      <div class="collage-preview">
+        <canvas id="collage-canvas"></canvas>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="btn btn-line btn-full" onclick="downloadCollageForLine()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 5.82 2 10.5c0 2.83 1.74 5.33 4.35 6.87L5.5 22l4.08-2.22c.78.14 1.58.22 2.42.22 5.52 0 10-3.82 10-8.5S17.52 2 12 2z"/></svg>
+          LINE用に保存
+        </button>
+        <button class="btn btn-accent btn-full" onclick="downloadCollage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          画像を保存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="growth-empty" class="empty-state" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+    <p>馬を選択すると成長記録が表示されます</p>
+  </div>
+</div>
+
+<!-- ===== REPORT PAGE ===== -->
+<div class="page" id="page-report">
+  <div class="card" style="margin-bottom:16px;">
+    <h3 style="font-size:15px; margin-bottom:8px;">月次報告書作成</h3>
+    <p style="font-size:13px; color:var(--text-light);">馬主さん向けの写真付き月次レポートを作成します。各馬ごとにコメントを入力でき、定型文も利用可能です。</p>
+  </div>
+
+  <div class="month-selector">
+    <button onclick="changeReportMonth(-1)">◀</button>
+    <span class="current" id="report-month-label"></span>
+    <button onclick="changeReportMonth(1)">▶</button>
+  </div>
+
+  <div class="form-group">
+    <label>馬主を選択</label>
+    <select id="report-owner-select" onchange="loadReportPreview()">
+      <option value="">-- 馬主を選択 --</option>
+    </select>
+  </div>
+
+  <div id="report-preview" style="display:none;">
+    <div class="card" style="margin-bottom:12px;">
+      <h3 style="font-size:15px; margin-bottom:8px;" id="report-title"></h3>
+
+      <!-- Report opening -->
+      <div class="form-group">
+        <label>冒頭あいさつ</label>
+        <select id="report-greeting-template" onchange="insertReportGreeting()">
+          <option value="">-- 定型文を選択 --</option>
+          <option value="standard">標準あいさつ</option>
+          <option value="spring">春のあいさつ</option>
+          <option value="summer">夏のあいさつ</option>
+          <option value="autumn">秋のあいさつ</option>
+          <option value="winter">冬のあいさつ</option>
+          <option value="newyear">年始のあいさつ</option>
+        </select>
+        <textarea id="report-greeting" rows="2" placeholder="報告書の冒頭あいさつ文" style="margin-top:4px;"></textarea>
+      </div>
+
+      <!-- Horse-by-horse comments -->
+      <div id="report-horses-preview"></div>
+
+      <!-- Report closing -->
+      <div class="form-group" style="margin-top:12px;">
+        <label>結びの言葉</label>
+        <select id="report-closing-template" onchange="insertReportClosing()">
+          <option value="">-- 定型文を選択 --</option>
+          <option value="standard">標準の結び</option>
+          <option value="request">ご確認のお願い</option>
+          <option value="visit">ご来場のご案内</option>
+          <option value="contact">お問い合わせ案内</option>
+        </select>
+        <textarea id="report-closing" rows="2" placeholder="報告書の結びの言葉" style="margin-top:4px;"></textarea>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:8px;">
+        <button class="btn btn-primary btn-full" onclick="generateReport()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          報告書を作成（HTML）
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Owner Modal -->
+<div class="modal-overlay" id="owner-modal">
+  <div class="modal">
+    <h2 id="owner-modal-title">馬主を追加</h2>
+    <input type="hidden" id="edit-owner-id">
+    <div class="form-group">
+      <label>馬主名</label>
+      <input type="text" id="owner-name" placeholder="例：山田太郎">
+    </div>
+    <div class="form-group">
+      <label>LINE表示名（任意）</label>
+      <input type="text" id="owner-line" placeholder="例：@yamada">
+    </div>
+    <div class="form-group">
+      <label>メモ（任意）</label>
+      <textarea id="owner-memo" rows="2" placeholder="連絡先など"></textarea>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary btn-full" onclick="saveOwner()">保存</button>
+      <button class="btn btn-outline btn-full" onclick="closeModal('owner-modal')">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- Horse Modal -->
+<div class="modal-overlay" id="horse-modal">
+  <div class="modal">
+    <h2 id="horse-modal-title">馬を追加</h2>
+    <input type="hidden" id="edit-horse-id">
+    <input type="hidden" id="horse-owner-id">
+    <div class="form-group">
+      <label>馬名</label>
+      <input type="text" id="horse-name" placeholder="例：サクラスピード">
+    </div>
+    <div class="form-group">
+      <label>性別</label>
+      <select id="horse-gender">
+        <option value="牡">牡（オス）</option>
+        <option value="牝">牝（メス）</option>
+        <option value="セン">セン馬</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>毛色</label>
+      <select id="horse-color">
+        <option value="#8B4513">鹿毛</option>
+        <option value="#654321">黒鹿毛</option>
+        <option value="#1a1a1a">青毛</option>
+        <option value="#D2B48C">栗毛</option>
+        <option value="#F5DEB3">栃栗毛</option>
+        <option value="#C0C0C0">芦毛</option>
+        <option value="#B8860B">青鹿毛</option>
+        <option value="#FFE4B5">白毛</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>メモ（任意）</label>
+      <textarea id="horse-memo" rows="2" placeholder="特徴など"></textarea>
+    </div>
+    <div class="form-group">
+      <label>参照写真（自動識別用）<span class="ref-photo-badge">AI識別</span></label>
+      <p style="font-size:11px; color:var(--text-light); margin-bottom:6px;">この馬の特徴がわかる写真を1〜3枚登録すると、自動識別の精度が上がります</p>
+      <div id="horse-ref-photos" class="ref-photo-grid"></div>
+      <button type="button" class="btn btn-sm btn-outline" style="margin-top:6px;" onclick="document.getElementById('ref-photo-input').click()">+ 参照写真を追加</button>
+      <input type="file" id="ref-photo-input" accept="image/*" multiple style="display:none" onchange="handleRefPhotoSelect(event)">
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-primary btn-full" onclick="saveHorse()">保存</button>
+      <button class="btn btn-outline btn-full" onclick="closeModal('horse-modal')">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="close-btn" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="">
+  <div class="photo-details" id="lightbox-details"></div>
+</div>
+
+<!-- Selection Bar -->
+<div class="selection-bar" id="selection-bar">
+  <span id="selection-count">0枚選択中</span>
+  <div class="actions">
+    <button class="btn btn-sm btn-line" onclick="shareToLineFromGallery()">LINE共有</button>
+    <button class="btn btn-sm btn-danger" onclick="deleteSelectedPhotos()">削除</button>
+    <button class="btn btn-sm btn-outline" style="color:white; border-color:white;" onclick="clearSelection()">解除</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    ホーム
+  </button>
+  <button class="nav-item" onclick="showPage('photos')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+    写真
+  </button>
+  <button class="nav-item" onclick="showPage('owners')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    馬主
+  </button>
+  <button class="nav-item" onclick="showPage('growth')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    成長記録
+  </button>
+  <button class="nav-item" onclick="showPage('line')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+    送信
+  </button>
+  <button class="nav-item" onclick="showPage('report')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    報告書
+  </button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ===== DATABASE (IndexedDB) =====
+const DB_NAME = 'HorsePhotoManager';
+const DB_VERSION = 1;
+let db;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('owners')) {
+        db.createObjectStore('owners', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('horses')) {
+        const hs = db.createObjectStore('horses', { keyPath: 'id' });
+        hs.createIndex('ownerId', 'ownerId');
+      }
+      if (!db.objectStoreNames.contains('photos')) {
+        const ps = db.createObjectStore('photos', { keyPath: 'id' });
+        ps.createIndex('ownerId', 'ownerId');
+        ps.createIndex('horseId', 'horseId');
+        ps.createIndex('month', 'month');
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e);
+  });
+}
+
+function dbTransaction(stores, mode='readonly') {
+  const tx = db.transaction(stores, mode);
+  return stores.map ? stores.map(s => tx.objectStore(s)) : tx.objectStore(stores);
+}
+
+function dbGetAll(store) {
+  return new Promise((resolve, reject) => {
+    const s = dbTransaction(store);
+    const req = s.getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = reject;
+  });
+}
+
+function dbPut(store, data) {
+  return new Promise((resolve, reject) => {
+    const s = dbTransaction(store, 'readwrite');
+    const req = s.put(data);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = reject;
+  });
+}
+
+function dbDelete(store, id) {
+  return new Promise((resolve, reject) => {
+    const s = dbTransaction(store, 'readwrite');
+    const req = s.delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = reject;
+  });
+}
+
+// ===== UTILITY =====
+function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+// ===== EXIF DATE EXTRACTION =====
+// Read EXIF DateTimeOriginal from JPEG files (no library needed)
+function extractExifDate(file) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/')) { resolve(null); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const view = new DataView(e.target.result);
+        if (view.getUint16(0) !== 0xFFD8) { resolve(null); return; }
+        let offset = 2;
+        while (offset < view.byteLength - 2) {
+          const marker = view.getUint16(offset);
+          if (marker === 0xFFE1) {
+            resolve(parseExifBlock(view, offset + 4));
+            return;
+          }
+          if ((marker & 0xFF00) === 0xFF00) {
+            offset += 2 + view.getUint16(offset + 2);
+          } else { break; }
+        }
+        resolve(null);
+      } catch(ex) { resolve(null); }
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsArrayBuffer(file.slice(0, 131072));
+  });
+}
+
+function parseExifBlock(view, offset) {
+  const h = String.fromCharCode(view.getUint8(offset), view.getUint8(offset+1), view.getUint8(offset+2), view.getUint8(offset+3));
+  if (h !== 'Exif') return null;
+  const tOff = offset + 6;
+  const le = (view.getUint16(tOff) === 0x4949);
+  const ifd0 = tOff + view.getUint32(tOff + 4, le);
+  const exifPtr = findTagVal(view, tOff, ifd0, le, 0x8769);
+  if (exifPtr) {
+    const d = searchDate(view, tOff, tOff + exifPtr, le);
+    if (d) return d;
+  }
+  return searchDate(view, tOff, ifd0, le);
+}
+
+function searchDate(view, tBase, ifdOff, le) {
+  try {
+    const n = view.getUint16(ifdOff, le);
+    for (let i = 0; i < n; i++) {
+      const eo = ifdOff + 2 + i * 12;
+      const tag = view.getUint16(eo, le);
+      if (tag === 0x9003 || tag === 0x9004 || tag === 0x0132) {
+        const cnt = view.getUint32(eo + 4, le);
+        const vo = cnt <= 4 ? eo + 8 : tBase + view.getUint32(eo + 8, le);
+        let s = '';
+        for (let j = 0; j < Math.min(cnt - 1, 19); j++) s += String.fromCharCode(view.getUint8(vo + j));
+        const m = s.match(/(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/);
+        if (m) return {
+          date: new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]),
+          dateString: s, year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5]
+        };
+      }
+    }
+  } catch(e) {}
+  return null;
+}
+
+function findTagVal(view, tBase, ifdOff, le, target) {
+  try {
+    const n = view.getUint16(ifdOff, le);
+    for (let i = 0; i < n; i++) {
+      const eo = ifdOff + 2 + i * 12;
+      if (view.getUint16(eo, le) === target) return view.getUint32(eo + 8, le);
+    }
+  } catch(e) {}
+  return null;
+}
+
+function formatPhotoDate(exif) {
+  if (!exif) return '';
+  return `${exif.year}年${exif.month}月${exif.day}日 ${String(exif.hour).padStart(2,'0')}:${String(exif.minute).padStart(2,'0')}`;
+}
+
+function formatPhotoDateShort(exif) {
+  if (!exif) return '';
+  return `${exif.month}/${exif.day}`;
+}
+
+function getMonthFromExif(exif) {
+  if (!exif) return getMonthStr(new Date());
+  return `${exif.year}-${String(exif.month).padStart(2,'0')}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function getMonthStr(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+}
+
+function formatMonth(str) {
+  const [y, m] = str.split('-');
+  return `${y}年${parseInt(m)}月`;
+}
+
+// ===== NAVIGATION =====
+const NAV_PAGES = ['home','photos','owners','growth','line','report'];
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item')[NAV_PAGES.indexOf(name)].classList.add('active');
+
+  if (name === 'home') refreshHome();
+  else if (name === 'photos') refreshPhotos();
+  else if (name === 'owners') refreshOwners();
+  else if (name === 'growth') refreshGrowth();
+  else if (name === 'line') refreshLine();
+  else if (name === 'report') refreshReport();
+}
+
+// ===== MODALS =====
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+// ===== OWNERS =====
+function openOwnerModal(ownerId) {
+  document.getElementById('owner-modal-title').textContent = ownerId ? '馬主を編集' : '馬主を追加';
+  document.getElementById('edit-owner-id').value = ownerId || '';
+  if (ownerId) {
+    dbGetAll('owners').then(owners => {
+      const o = owners.find(x => x.id === ownerId);
+      if (o) {
+        document.getElementById('owner-name').value = o.name;
+        document.getElementById('owner-line').value = o.line || '';
+        document.getElementById('owner-memo').value = o.memo || '';
+      }
+    });
+  } else {
+    document.getElementById('owner-name').value = '';
+    document.getElementById('owner-line').value = '';
+    document.getElementById('owner-memo').value = '';
+  }
+  openModal('owner-modal');
+}
+
+async function saveOwner() {
+  const name = document.getElementById('owner-name').value.trim();
+  if (!name) { showToast('馬主名を入力してください'); return; }
+  const id = document.getElementById('edit-owner-id').value || genId();
+  await dbPut('owners', {
+    id, name,
+    line: document.getElementById('owner-line').value.trim(),
+    memo: document.getElementById('owner-memo').value.trim(),
+    createdAt: new Date().toISOString()
+  });
+  closeModal('owner-modal');
+  showToast('馬主を保存しました');
+  refreshAll();
+}
+
+async function deleteOwner(id) {
+  if (!confirm('この馬主を削除しますか？関連する馬と写真も削除されます。')) return;
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+  for (const h of horses.filter(h => h.ownerId === id)) await dbDelete('horses', h.id);
+  for (const p of photos.filter(p => p.ownerId === id)) await dbDelete('photos', p.id);
+  await dbDelete('owners', id);
+  showToast('削除しました');
+  refreshAll();
+}
+
+// ===== HORSES =====
+function openHorseModal(ownerId, horseId) {
+  document.getElementById('horse-modal-title').textContent = horseId ? '馬を編集' : '馬を追加';
+  document.getElementById('edit-horse-id').value = horseId || '';
+  document.getElementById('horse-owner-id').value = ownerId;
+  tempRefPhotos = [];
+  if (horseId) {
+    dbGetAll('horses').then(horses => {
+      const h = horses.find(x => x.id === horseId);
+      if (h) {
+        document.getElementById('horse-name').value = h.name;
+        document.getElementById('horse-gender').value = h.gender || '牡';
+        document.getElementById('horse-color').value = h.color || '#8B4513';
+        document.getElementById('horse-memo').value = h.memo || '';
+        tempRefPhotos = h.refPhotos || [];
+        renderRefPhotos();
+      }
+    });
+  } else {
+    document.getElementById('horse-name').value = '';
+    document.getElementById('horse-gender').value = '牡';
+    document.getElementById('horse-color').value = '#8B4513';
+    document.getElementById('horse-memo').value = '';
+    renderRefPhotos();
+  }
+  openModal('horse-modal');
+}
+
+async function saveHorse() {
+  const name = document.getElementById('horse-name').value.trim();
+  if (!name) { showToast('馬名を入力してください'); return; }
+  const id = document.getElementById('edit-horse-id').value || genId();
+  await dbPut('horses', {
+    id, name,
+    ownerId: document.getElementById('horse-owner-id').value,
+    gender: document.getElementById('horse-gender').value,
+    color: document.getElementById('horse-color').value,
+    memo: document.getElementById('horse-memo').value.trim(),
+    refPhotos: tempRefPhotos,
+    createdAt: new Date().toISOString()
+  });
+  tempRefPhotos = [];
+  closeModal('horse-modal');
+  showToast('馬を保存しました');
+  refreshAll();
+}
+
+async function deleteHorse(id) {
+  if (!confirm('この馬を削除しますか？関連する写真も削除されます。')) return;
+  const photos = await dbGetAll('photos');
+  for (const p of photos.filter(p => p.horseId === id)) await dbDelete('photos', p.id);
+  await dbDelete('horses', id);
+  showToast('削除しました');
+  refreshAll();
+}
+
+// ===== PHOTOS =====
+let pendingFiles = [];
+let selectedPhotos = new Set();
+let currentFilter = 'all';
+
+async function handleFileSelect(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  const owners = await dbGetAll('owners');
+  if (owners.length === 0) {
+    showToast('先に馬主を登録してください');
+    return;
+  }
+
+  pendingFiles = [];
+  const progress = document.getElementById('upload-progress');
+  progress.style.display = 'block';
+
+  for (let i = 0; i < files.length; i++) {
+    document.getElementById('upload-count').textContent = `${i+1}/${files.length}`;
+    document.getElementById('upload-fill').style.width = `${(i+1)/files.length*100}%`;
+
+    const file = files[i];
+
+    // Extract EXIF date before converting to dataURL
+    const exifInfo = await extractExifDate(file);
+
+    const reader = new FileReader();
+    const data = await new Promise(resolve => {
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    // Create thumbnail
+    const thumb = await createThumbnail(data, 300);
+
+    const captureDate = exifInfo ? exifInfo.date.toISOString() : null;
+    const captureMonth = exifInfo ? getMonthFromExif(exifInfo) : getMonthStr(new Date());
+
+    pendingFiles.push({
+      id: genId(),
+      filename: file.name,
+      data: data,
+      thumbnail: thumb,
+      uploadedAt: new Date().toISOString(),
+      capturedAt: captureDate,
+      capturedDateStr: exifInfo ? formatPhotoDate(exifInfo) : null,
+      month: captureMonth
+    });
+  }
+
+  progress.style.display = 'none';
+  event.target.value = '';
+  showAssignSection();
+}
+
+function createThumbnail(dataUrl, maxSize) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+      else { w = Math.round(w * maxSize / h); h = maxSize; }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = dataUrl;
+  });
+}
+
+async function showAssignSection() {
+  const section = document.getElementById('assign-section');
+  section.style.display = 'block';
+
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('assign-owner');
+  select.innerHTML = '<option value="">-- 選択 --</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+
+  const grid = document.getElementById('pending-photos');
+  grid.innerHTML = pendingFiles.map(f => {
+    const dateTag = f.capturedDateStr ? f.capturedDateStr.split(' ')[0].replace(/(\d+)年(\d+)月(\d+)日/, '$2/$3') : '';
+    return `<div class="photo-item">
+      <img src="${f.thumbnail}" alt="${f.filename}">
+      ${dateTag ? `<div class="horse-tag">${dateTag}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function updateAssignHorses() {
+  const ownerId = document.getElementById('assign-owner').value;
+  const select = document.getElementById('assign-horse');
+  if (!ownerId) {
+    select.innerHTML = '<option value="">-- 選択 --</option>';
+    return;
+  }
+  const horses = await dbGetAll('horses');
+  const filtered = horses.filter(h => h.ownerId === ownerId);
+  select.innerHTML = '<option value="">-- 選択 --</option>' +
+    filtered.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
+}
+
+async function assignPhotos() {
+  const ownerId = document.getElementById('assign-owner').value;
+  const horseId = document.getElementById('assign-horse').value;
+  const memo = document.getElementById('assign-memo').value.trim();
+
+  if (!ownerId) { showToast('馬主を選択してください'); return; }
+
+  for (const f of pendingFiles) {
+    await dbPut('photos', {
+      ...f,
+      ownerId,
+      horseId: horseId || null,
+      memo
+    });
+  }
+
+  pendingFiles = [];
+  document.getElementById('assign-section').style.display = 'none';
+  showToast(`${pendingFiles.length || ''}写真を保存しました`);
+  refreshAll();
+}
+
+function cancelAssign() {
+  pendingFiles = [];
+  document.getElementById('assign-section').style.display = 'none';
+}
+
+function togglePhotoSelect(id) {
+  if (selectedPhotos.has(id)) selectedPhotos.delete(id);
+  else selectedPhotos.add(id);
+  updateSelectionUI();
+}
+
+function updateSelectionUI() {
+  document.querySelectorAll('.photo-item[data-id]').forEach(el => {
+    el.classList.toggle('selected', selectedPhotos.has(el.dataset.id));
+  });
+  const bar = document.getElementById('selection-bar');
+  if (selectedPhotos.size > 0) {
+    bar.classList.add('active');
+    document.getElementById('selection-count').textContent = `${selectedPhotos.size}枚選択中`;
+  } else {
+    bar.classList.remove('active');
+  }
+}
+
+function clearSelection() {
+  selectedPhotos.clear();
+  updateSelectionUI();
+}
+
+async function deleteSelectedPhotos() {
+  if (!confirm(`${selectedPhotos.size}枚の写真を削除しますか？`)) return;
+  for (const id of selectedPhotos) await dbDelete('photos', id);
+  selectedPhotos.clear();
+  showToast('削除しました');
+  refreshAll();
+}
+
+function openLightbox(src, details) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-details').innerHTML = details;
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
+
+// ===== COLOR ANALYSIS ENGINE =====
+function extractColorProfile(dataUrl) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const size = 100; // Resize to 100x100 for analysis
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, size, size);
+      const imageData = ctx.getImageData(0, 0, size, size);
+      const data = imageData.data;
+
+      // Build color histogram in HSL space (better for coat color matching)
+      const hBins = 18; // Hue: 18 bins (20° each)
+      const sBins = 4;  // Saturation: 4 bins
+      const lBins = 6;  // Lightness: 6 bins
+      const histogram = new Float32Array(hBins * sBins * lBins);
+      let totalPixels = 0;
+
+      // Sample center 60% of image (where horse body is most likely)
+      const margin = Math.floor(size * 0.2);
+      for (let y = margin; y < size - margin; y++) {
+        for (let x = margin; x < size - margin; x++) {
+          const i = (y * size + x) * 4;
+          const r = data[i] / 255;
+          const g = data[i + 1] / 255;
+          const b = data[i + 2] / 255;
+
+          // RGB to HSL
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          let h = 0, s = 0, l = (max + min) / 2;
+
+          if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+              case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+              case g: h = ((b - r) / d + 2) / 6; break;
+              case b: h = ((r - g) / d + 4) / 6; break;
+            }
+          }
+
+          // Skip very bright pixels (sky, white background)
+          if (l > 0.92) continue;
+          // Skip very dark pixels (deep shadows)
+          if (l < 0.05) continue;
+
+          const hi = Math.min(Math.floor(h * hBins), hBins - 1);
+          const si = Math.min(Math.floor(s * sBins), sBins - 1);
+          const li = Math.min(Math.floor(l * lBins), lBins - 1);
+          histogram[hi * sBins * lBins + si * lBins + li]++;
+          totalPixels++;
+        }
+      }
+
+      // Normalize histogram
+      if (totalPixels > 0) {
+        for (let i = 0; i < histogram.length; i++) {
+          histogram[i] /= totalPixels;
+        }
+      }
+
+      // Also extract dominant colors (top 5)
+      const colorCounts = {};
+      for (let y = margin; y < size - margin; y++) {
+        for (let x = margin; x < size - margin; x++) {
+          const i = (y * size + x) * 4;
+          // Quantize to reduce color space
+          const rq = Math.floor(data[i] / 32) * 32;
+          const gq = Math.floor(data[i+1] / 32) * 32;
+          const bq = Math.floor(data[i+2] / 32) * 32;
+          const key = `${rq},${gq},${bq}`;
+          colorCounts[key] = (colorCounts[key] || 0) + 1;
+        }
+      }
+      const dominantColors = Object.entries(colorCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([c]) => c.split(',').map(Number));
+
+      resolve({
+        histogram: Array.from(histogram),
+        dominantColors,
+        timestamp: new Date().toISOString()
+      });
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+function compareColorProfiles(profile1, profile2) {
+  if (!profile1 || !profile2) return 0;
+  const h1 = profile1.histogram;
+  const h2 = profile2.histogram;
+  if (!h1 || !h2 || h1.length !== h2.length) return 0;
+
+  // Bhattacharyya coefficient (histogram similarity)
+  let bc = 0;
+  for (let i = 0; i < h1.length; i++) {
+    bc += Math.sqrt(h1[i] * h2[i]);
+  }
+
+  // Also compare dominant colors
+  let colorSim = 0;
+  if (profile1.dominantColors && profile2.dominantColors) {
+    const dc1 = profile1.dominantColors;
+    const dc2 = profile2.dominantColors;
+    for (let i = 0; i < Math.min(dc1.length, dc2.length); i++) {
+      for (let j = 0; j < Math.min(dc1.length, dc2.length); j++) {
+        const dr = dc1[i][0] - dc2[j][0];
+        const dg = dc1[i][1] - dc2[j][1];
+        const db = dc1[i][2] - dc2[j][2];
+        const dist = Math.sqrt(dr*dr + dg*dg + db*db);
+        const weight = 1 / (1 + i) * 1 / (1 + j); // Weight by rank
+        colorSim += weight * Math.max(0, 1 - dist / 300);
+      }
+    }
+    colorSim = Math.min(1, colorSim / 3); // Normalize
+  }
+
+  // Combined score: 60% histogram + 40% dominant color
+  return bc * 0.6 + colorSim * 0.4;
+}
+
+// Get average profile from multiple profiles
+function averageProfiles(profiles) {
+  if (profiles.length === 0) return null;
+  if (profiles.length === 1) return profiles[0];
+
+  const avgHist = new Float32Array(profiles[0].histogram.length);
+  for (const p of profiles) {
+    for (let i = 0; i < avgHist.length; i++) {
+      avgHist[i] += p.histogram[i];
+    }
+  }
+  for (let i = 0; i < avgHist.length; i++) {
+    avgHist[i] /= profiles.length;
+  }
+
+  // Merge dominant colors
+  const allColors = profiles.flatMap(p => p.dominantColors || []);
+  const colorCounts = {};
+  for (const c of allColors) {
+    const key = c.join(',');
+    colorCounts[key] = (colorCounts[key] || 0) + 1;
+  }
+  const dominantColors = Object.entries(colorCounts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([c]) => c.split(',').map(Number));
+
+  return { histogram: Array.from(avgHist), dominantColors };
+}
+
+// ===== REFERENCE PHOTOS (for horse registration) =====
+let tempRefPhotos = []; // Temporary storage during modal edit
+
+async function handleRefPhotoSelect(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  for (const file of files) {
+    if (tempRefPhotos.length >= 3) {
+      showToast('参照写真は最大3枚です');
+      break;
+    }
+    const reader = new FileReader();
+    const data = await new Promise(resolve => {
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+    const thumb = await createThumbnail(data, 200);
+    const profile = await extractColorProfile(data);
+    tempRefPhotos.push({ data: thumb, profile });
+  }
+  event.target.value = '';
+  renderRefPhotos();
+}
+
+function renderRefPhotos() {
+  const grid = document.getElementById('horse-ref-photos');
+  if (tempRefPhotos.length === 0) {
+    grid.innerHTML = '<p style="font-size:11px; color:var(--text-light);">まだ参照写真がありません</p>';
+    return;
+  }
+  grid.innerHTML = tempRefPhotos.map((rp, i) =>
+    `<div style="position:relative;">
+      <img src="${rp.data}" alt="参照${i+1}">
+      <button onclick="removeRefPhoto(${i})" style="position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; background:rgba(0,0,0,0.6); color:white; border:none; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+    </div>`
+  ).join('');
+}
+
+function removeRefPhoto(index) {
+  tempRefPhotos.splice(index, 1);
+  renderRefPhotos();
+}
+
+// ===== AUTO IDENTIFICATION =====
+let autoIdPendingFiles = [];
+
+function autoIdCapture() {
+  document.getElementById('auto-id-camera').click();
+}
+
+function autoIdSelectPhotos() {
+  document.getElementById('auto-id-album').click();
+}
+
+async function handleAutoIdCapture(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  const resultsDiv = document.getElementById('auto-id-results');
+  resultsDiv.style.display = 'block';
+  resultsDiv.innerHTML = '<div class="auto-id-result"><span class="analyzing-spinner"></span> 写真を分析中...</div>';
+
+  autoIdPendingFiles = [];
+
+  for (const file of files) {
+    const exifInfo = await extractExifDate(file);
+    const reader = new FileReader();
+    const data = await new Promise(resolve => {
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+    const thumb = await createThumbnail(data, 300);
+    const profile = await extractColorProfile(data);
+    autoIdPendingFiles.push({
+      data, thumb, profile, filename: file.name,
+      exifInfo,
+      capturedAt: exifInfo ? exifInfo.date.toISOString() : null,
+      capturedDateStr: exifInfo ? formatPhotoDate(exifInfo) : null,
+      month: exifInfo ? getMonthFromExif(exifInfo) : getMonthStr(new Date())
+    });
+  }
+
+  event.target.value = '';
+
+  // Match against all registered horses
+  const horses = await dbGetAll('horses');
+  const owners = await dbGetAll('owners');
+  const photos = await dbGetAll('photos');
+
+  // Build profiles for each horse
+  const horseProfiles = [];
+  for (const horse of horses) {
+    const profiles = [];
+    // Use reference photos if available
+    if (horse.refPhotos && horse.refPhotos.length > 0) {
+      profiles.push(...horse.refPhotos.map(rp => rp.profile).filter(Boolean));
+    }
+    // Also use existing photos (up to 5 most recent)
+    const horsePhotos = photos.filter(p => p.horseId === horse.id)
+      .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt))
+      .slice(0, 5);
+    for (const hp of horsePhotos) {
+      if (hp.colorProfile) {
+        profiles.push(hp.colorProfile);
+      }
+    }
+
+    const avgProfile = profiles.length > 0 ? averageProfiles(profiles) : null;
+    const owner = owners.find(o => o.id === horse.ownerId);
+    horseProfiles.push({
+      horse,
+      owner,
+      profile: avgProfile,
+      photoCount: photos.filter(p => p.horseId === horse.id).length
+    });
+  }
+
+  // For each pending file, find best matches
+  let html = '';
+  for (let fi = 0; fi < autoIdPendingFiles.length; fi++) {
+    const pending = autoIdPendingFiles[fi];
+    const matches = [];
+
+    for (const hp of horseProfiles) {
+      if (!hp.profile) {
+        // No profile yet - use coat color similarity only
+        matches.push({ ...hp, score: 0.1, reason: '学習データなし' });
+        continue;
+      }
+      const score = compareColorProfiles(pending.profile, hp.profile);
+      matches.push({ ...hp, score, reason: '' });
+    }
+
+    matches.sort((a, b) => b.score - a.score);
+    const topMatches = matches.slice(0, 3);
+
+    html += `<div class="auto-id-result">
+      <div style="display:flex; gap:10px; align-items:start; margin-bottom:10px;">
+        <img src="${pending.thumb}" style="width:60px; height:60px; object-fit:cover; border-radius:8px; flex-shrink:0;">
+        <div>
+          <div style="font-weight:600; font-size:14px;">写真 ${fi + 1}/${autoIdPendingFiles.length}</div>
+          <div style="font-size:11px; opacity:0.8;">候補を選択してください</div>
+        </div>
+      </div>`;
+
+    if (topMatches.length === 0 || (topMatches.length > 0 && topMatches[0].score < 0.05)) {
+      html += '<p style="font-size:13px; opacity:0.8;">識別できる馬が登録されていません。馬主ページで馬を追加し、参照写真を登録してください。</p>';
+    } else {
+      for (let mi = 0; mi < topMatches.length; mi++) {
+        const m = topMatches[mi];
+        const pct = Math.round(m.score * 100);
+        const barColor = pct >= 70 ? '#4ade80' : pct >= 40 ? '#fbbf24' : '#f87171';
+        const isTop = mi === 0 && pct >= 50;
+        html += `<div class="auto-id-candidate ${isTop ? 'selected' : ''}" onclick="selectAutoIdCandidate(${fi}, '${m.horse.id}', '${m.owner?.id || ''}', this)">
+          <div class="horse-color" style="background:${m.horse.color}; width:32px; height:32px; border-radius:50%; flex-shrink:0;"></div>
+          <div class="candidate-info">
+            <div class="candidate-name">${m.horse.name}</div>
+            <div class="candidate-detail">${m.owner?.name || ''} ${m.reason ? '(' + m.reason + ')' : ''}</div>
+            <div class="match-bar"><div class="fill" style="width:${pct}%; background:${barColor}"></div></div>
+          </div>
+          <div class="match-pct" style="color:${barColor}">${pct}%</div>
+        </div>`;
+      }
+    }
+
+    html += `<div style="display:flex; gap:6px; margin-top:8px;">
+      <button class="btn-capture" style="flex:1; font-size:12px; padding:8px;" onclick="confirmAutoId(${fi})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        確定して保存
+      </button>
+      <button class="btn-capture" style="flex:1; font-size:12px; padding:8px; opacity:0.7;" onclick="skipAutoId(${fi})">スキップ</button>
+    </div>
+    </div>`;
+  }
+
+  resultsDiv.innerHTML = html;
+}
+
+// Track selected candidates per file index
+let autoIdSelections = {};
+
+function selectAutoIdCandidate(fileIndex, horseId, ownerId, element) {
+  // Deselect siblings
+  element.parentElement.querySelectorAll('.auto-id-candidate').forEach(c => c.classList.remove('selected'));
+  element.classList.add('selected');
+  autoIdSelections[fileIndex] = { horseId, ownerId };
+}
+
+async function confirmAutoId(fileIndex) {
+  const selection = autoIdSelections[fileIndex];
+  if (!selection) {
+    showToast('馬を選択してください');
+    return;
+  }
+
+  const pending = autoIdPendingFiles[fileIndex];
+  if (!pending) return;
+
+  // Save photo with assigned horse
+  await dbPut('photos', {
+    id: genId(),
+    filename: pending.filename,
+    data: pending.data,
+    thumbnail: pending.thumb,
+    uploadedAt: new Date().toISOString(),
+    capturedAt: pending.capturedAt || null,
+    capturedDateStr: pending.capturedDateStr || null,
+    month: pending.month || getMonthStr(new Date()),
+    ownerId: selection.ownerId,
+    horseId: selection.horseId,
+    colorProfile: pending.profile,
+    memo: ''
+  });
+
+  const horses = await dbGetAll('horses');
+  const horse = horses.find(h => h.id === selection.horseId);
+  showToast(`${horse?.name || ''}に保存しました`);
+
+  // Mark as done in UI
+  const resultsDiv = document.getElementById('auto-id-results');
+  const results = resultsDiv.querySelectorAll('.auto-id-result');
+  if (results[fileIndex]) {
+    results[fileIndex].style.opacity = '0.4';
+    results[fileIndex].innerHTML = `<div style="text-align:center; padding:10px;">✓ ${horse?.name || ''} に保存済み</div>`;
+  }
+
+  autoIdPendingFiles[fileIndex] = null; // Mark as processed
+  refreshAll();
+}
+
+function skipAutoId(fileIndex) {
+  const resultsDiv = document.getElementById('auto-id-results');
+  const results = resultsDiv.querySelectorAll('.auto-id-result');
+  if (results[fileIndex]) {
+    results[fileIndex].style.opacity = '0.3';
+    results[fileIndex].innerHTML = '<div style="text-align:center; padding:10px;">スキップ</div>';
+  }
+  autoIdPendingFiles[fileIndex] = null;
+}
+
+// ===== QUICK CAPTURE =====
+async function initQuickCapture() {
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('quick-owner');
+  select.innerHTML = '<option value="">馬主を選択</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  document.getElementById('quick-horse').innerHTML = '<option value="">馬を選択</option>';
+}
+
+async function updateQuickHorses() {
+  const ownerId = document.getElementById('quick-owner').value;
+  const select = document.getElementById('quick-horse');
+  if (!ownerId) { select.innerHTML = '<option value="">馬を選択</option>'; return; }
+  const horses = await dbGetAll('horses');
+  select.innerHTML = '<option value="">馬を選択</option>' +
+    horses.filter(h => h.ownerId === ownerId).map(h => `<option value="${h.id}">${h.name}</option>`).join('');
+}
+
+function quickCapture() {
+  if (!document.getElementById('quick-owner').value) {
+    showToast('先に馬主を選択してください');
+    return;
+  }
+  document.getElementById('quick-camera-input').click();
+}
+
+function quickSelectPhotos() {
+  if (!document.getElementById('quick-owner').value) {
+    showToast('先に馬主を選択してください');
+    return;
+  }
+  document.getElementById('quick-album-input').click();
+}
+
+async function handleQuickCapture(event) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+
+  const ownerId = document.getElementById('quick-owner').value;
+  const horseId = document.getElementById('quick-horse').value;
+  if (!ownerId) { showToast('馬主を選択してください'); return; }
+
+  const countEl = document.getElementById('quick-capture-count');
+  countEl.style.display = 'block';
+  let saved = 0;
+
+  for (const file of files) {
+    const exifInfo = await extractExifDate(file);
+    const reader = new FileReader();
+    const data = await new Promise(resolve => {
+      reader.onload = (e) => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+    const thumb = await createThumbnail(data, 300);
+    const colorProfile = horseId ? await extractColorProfile(data) : null;
+
+    await dbPut('photos', {
+      id: genId(),
+      filename: file.name,
+      data: data,
+      thumbnail: thumb,
+      uploadedAt: new Date().toISOString(),
+      capturedAt: exifInfo ? exifInfo.date.toISOString() : null,
+      capturedDateStr: exifInfo ? formatPhotoDate(exifInfo) : null,
+      month: exifInfo ? getMonthFromExif(exifInfo) : getMonthStr(new Date()),
+      ownerId,
+      horseId: horseId || null,
+      colorProfile,
+      memo: ''
+    });
+    saved++;
+    const dateInfo = exifInfo ? ` (${formatPhotoDateShort(exifInfo)})` : '';
+    countEl.textContent = `${saved}枚保存済み${dateInfo}`;
+  }
+
+  event.target.value = '';
+  const horses = await dbGetAll('horses');
+  const horseName = horseId ? (horses.find(h => h.id === horseId)?.name || '') : '';
+  showToast(`${saved}枚を${horseName ? horseName + 'に' : ''}保存しました`);
+  setTimeout(() => { countEl.style.display = 'none'; }, 3000);
+  refreshAll();
+}
+
+// ===== MESSAGE TEMPLATES =====
+function getMsgTemplates() {
+  return {
+    monthly: (ownerName, month) => `${ownerName}様\n\nいつもお世話になっております。\n北洋ホースクリニックです。\n\n${month}のお馬さんの写真をお送りいたします。\n元気に過ごしておりますのでご安心ください。\n\n北洋ホースクリニック`,
+    growth: (ownerName, month) => `${ownerName}様\n\nいつもお世話になっております。\n${month}の成長の様子をお送りいたします。\n順調に成長しておりますので、ぜひご覧ください。\n\n北洋ホースクリニック`,
+    condition: (ownerName, month) => `${ownerName}様\n\nいつもお世話になっております。\n${month}の体調についてご報告いたします。\n\n【体調】\n\n\n【食欲】\n\n\n【運動量】\n\n\n何かご質問があればお気軽にご連絡ください。\n\n北洋ホースクリニック`,
+    training: (ownerName, month) => `${ownerName}様\n\nいつもお世話になっております。\n${month}の調教の様子をお伝えいたします。\n\n【調教内容】\n\n\n【進捗】\n\n\n引き続き頑張ってまいります。\n\n北洋ホースクリニック`,
+    season: (ownerName, month) => {
+      const m = parseInt(month.split('-')[1]);
+      let greeting = '';
+      if (m >= 3 && m <= 5) greeting = '春の暖かい日が続いております。';
+      else if (m >= 6 && m <= 8) greeting = '暑い日が続いておりますが、いかがお過ごしでしょうか。';
+      else if (m >= 9 && m <= 11) greeting = '秋の気配が深まってまいりました。';
+      else greeting = '寒い日が続いておりますが、いかがお過ごしでしょうか。';
+      return `${ownerName}様\n\n${greeting}\n北洋ホースクリニックです。\n\nお馬さんの写真をお送りいたします。\n${greeting.includes('暑い') ? '暑さに負けず' : greeting.includes('寒い') ? '寒さに負けず' : ''}元気に過ごしております。\n\n北洋ホースクリニック`;
+    },
+    thanks: (ownerName) => `${ownerName}様\n\nいつもお世話になっております。\n先日はご来場いただきありがとうございました。\n\nお馬さんの最新の写真をお送りいたします。\n今後ともよろしくお願いいたします。\n\n北洋ホースクリニック`
+  };
+}
+
+async function insertMsgTemplate() {
+  const templateKey = document.getElementById('msg-template-select').value;
+  if (!templateKey) return;
+
+  const owners = await dbGetAll('owners');
+  const ownerId = document.getElementById('line-owner-select').value;
+  const owner = owners.find(o => o.id === ownerId);
+  const ownerName = owner?.name || '馬主';
+  const month = formatMonth(lineMonth);
+
+  const templates = getMsgTemplates();
+  const template = templates[templateKey];
+  if (template) {
+    document.getElementById('send-message').value = template(ownerName, month);
+    updateMsgCopySection();
+  }
+  document.getElementById('msg-template-select').value = '';
+}
+
+function insertMsgSnippet(text) {
+  const ta = document.getElementById('send-message');
+  const start = ta.selectionStart;
+  const end = ta.selectionEnd;
+  const current = ta.value;
+  ta.value = current.substring(0, start) + text + current.substring(end);
+  ta.selectionStart = ta.selectionEnd = start + text.length;
+  ta.focus();
+  updateMsgCopySection();
+}
+
+function getSendMessage() {
+  return (document.getElementById('send-message')?.value || '').trim();
+}
+
+function updateMsgCopySection() {
+  const msg = getSendMessage();
+  const section = document.getElementById('msg-copy-section');
+  if (section) section.style.display = msg ? 'block' : 'none';
+}
+
+function copyMessageText() {
+  const msg = getSendMessage();
+  if (!msg) { showToast('メッセージが空です'); return; }
+  navigator.clipboard.writeText(msg).then(() => {
+    showToast('メッセージをコピーしました');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('メッセージをコピーしました');
+  });
+}
+
+// ===== GOOGLE DRIVE EXPORT =====
+async function updateGdrivePreview() {
+  const target = document.getElementById('gdrive-export-target').value;
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+
+  let filteredPhotos = photos;
+  if (target !== 'all') {
+    filteredPhotos = photos.filter(p => p.ownerId === target);
+  }
+
+  const preview = document.getElementById('gdrive-preview');
+  if (filteredPhotos.length === 0) {
+    preview.style.display = 'block';
+    preview.innerHTML = '<p style="color:var(--text-light);">書き出す写真がありません</p>';
+    return;
+  }
+
+  // Build folder tree preview
+  let tree = '<strong>フォルダ構成プレビュー：</strong><br>';
+  tree += '📁 馬写真管理/<br>';
+
+  const targetOwners = target === 'all' ? owners : owners.filter(o => o.id === target);
+  for (const owner of targetOwners) {
+    const ownerPhotos = filteredPhotos.filter(p => p.ownerId === owner.id);
+    if (ownerPhotos.length === 0) continue;
+    tree += `　📁 ${owner.name}/ (${ownerPhotos.length}枚)<br>`;
+
+    const ownerHorses = horses.filter(h => h.ownerId === owner.id);
+    for (const horse of ownerHorses) {
+      const horsePhotos = ownerPhotos.filter(p => p.horseId === horse.id);
+      if (horsePhotos.length === 0) continue;
+
+      const months = [...new Set(horsePhotos.map(p => p.month))].sort();
+      tree += `　　📁 ${horse.name}/ (${horsePhotos.length}枚, ${months.length}ヶ月)<br>`;
+      for (const m of months) {
+        const cnt = horsePhotos.filter(p => p.month === m).length;
+        tree += `　　　📁 ${m}/ (${cnt}枚)<br>`;
+      }
+    }
+
+    // Unassigned
+    const unassigned = ownerPhotos.filter(p => !p.horseId);
+    if (unassigned.length > 0) {
+      tree += `　　📁 未分類/ (${unassigned.length}枚)<br>`;
+    }
+  }
+
+  preview.style.display = 'block';
+  preview.innerHTML = tree;
+}
+
+async function refreshGdriveSelector() {
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('gdrive-export-target');
+  if (!select) return;
+  select.innerHTML = '<option value="all">すべての馬主</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  updateGdrivePreview();
+}
+
+async function exportForGoogleDrive() {
+  const statusEl = document.getElementById('gdrive-status');
+  statusEl.style.display = 'block';
+  statusEl.style.background = '#e8f0fe';
+  statusEl.style.color = '#1a73e8';
+  statusEl.textContent = 'ZIP作成中...';
+
+  try {
+    if (typeof JSZip === 'undefined') {
+      throw new Error('ZIPライブラリを読み込めませんでした。インターネット接続を確認してください。');
+    }
+
+    const zip = new JSZip();
+    const target = document.getElementById('gdrive-export-target').value;
+    const owners = await dbGetAll('owners');
+    const horses = await dbGetAll('horses');
+    const photos = await dbGetAll('photos');
+
+    let filteredPhotos = photos;
+    if (target !== 'all') {
+      filteredPhotos = photos.filter(p => p.ownerId === target);
+    }
+
+    if (filteredPhotos.length === 0) {
+      statusEl.style.background = '#fff3e0';
+      statusEl.style.color = '#e65100';
+      statusEl.textContent = '書き出す写真がありません';
+      return;
+    }
+
+    const root = zip.folder('馬写真管理');
+    let processed = 0;
+    const total = filteredPhotos.length;
+
+    const targetOwners = target === 'all' ? owners : owners.filter(o => o.id === target);
+
+    for (const owner of targetOwners) {
+      const ownerPhotos = filteredPhotos.filter(p => p.ownerId === owner.id);
+      if (ownerPhotos.length === 0) continue;
+
+      const ownerFolder = root.folder(owner.name);
+      const ownerHorses = horses.filter(h => h.ownerId === owner.id);
+
+      for (const horse of ownerHorses) {
+        const horsePhotos = ownerPhotos.filter(p => p.horseId === horse.id);
+        if (horsePhotos.length === 0) continue;
+
+        const horseFolder = ownerFolder.folder(horse.name);
+        const months = [...new Set(horsePhotos.map(p => p.month))].sort();
+
+        for (const month of months) {
+          const monthFolder = horseFolder.folder(month);
+          const mPhotos = horsePhotos.filter(p => p.month === month);
+
+          for (let i = 0; i < mPhotos.length; i++) {
+            const p = mPhotos[i];
+            // Convert base64 data URL to binary
+            const base64 = p.data.split(',')[1];
+            const dateStr = p.capturedDateStr ? p.capturedDateStr.replace(/[\/\s:]/g, '_') : '';
+            const fileName = `${horse.name}_${month}_${dateStr || (i+1)}.jpg`;
+            monthFolder.file(fileName, base64, { base64: true });
+            processed++;
+            if (processed % 5 === 0) {
+              statusEl.textContent = `ZIP作成中... ${processed}/${total}枚`;
+            }
+          }
+        }
+      }
+
+      // Unassigned photos
+      const unassigned = ownerPhotos.filter(p => !p.horseId);
+      if (unassigned.length > 0) {
+        const unFolder = ownerFolder.folder('未分類');
+        for (let i = 0; i < unassigned.length; i++) {
+          const p = unassigned[i];
+          const base64 = p.data.split(',')[1];
+          unFolder.file(`未分類_${i+1}.jpg`, base64, { base64: true });
+          processed++;
+        }
+      }
+    }
+
+    statusEl.textContent = `ZIP圧縮中... (${total}枚)`;
+
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 }
+    }, (metadata) => {
+      statusEl.textContent = `ZIP圧縮中... ${Math.round(metadata.percent)}%`;
+    });
+
+    const sizeMB = (blob.size / (1024 * 1024)).toFixed(1);
+
+    // Try native share on mobile
+    if (navigator.share) {
+      try {
+        const file = new File([blob], '馬写真管理.zip', { type: 'application/zip' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: '馬写真管理データ',
+            files: [file]
+          });
+          statusEl.style.background = '#e8f5e9';
+          statusEl.style.color = '#2e7d32';
+          statusEl.textContent = `✓ 書き出し完了（${sizeMB}MB / ${total}枚）`;
+          return;
+        }
+      } catch(e) {
+        if (e.name === 'AbortError') { statusEl.textContent = 'キャンセルしました'; return; }
+      }
+    }
+
+    // Fallback: download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '馬写真管理.zip';
+    a.click();
+    URL.revokeObjectURL(url);
+
+    statusEl.style.background = '#e8f5e9';
+    statusEl.style.color = '#2e7d32';
+    statusEl.textContent = `✓ ダウンロード完了（${sizeMB}MB / ${total}枚）Google Driveにアップロードしてください`;
+
+  } catch(e) {
+    statusEl.style.background = '#fde8e8';
+    statusEl.style.color = '#c0392b';
+    statusEl.textContent = `エラー: ${e.message}`;
+  }
+}
+
+// ===== DATA EXPORT / IMPORT (SYNC) =====
+async function exportAllData() {
+  const statusEl = document.getElementById('sync-status');
+  statusEl.style.display = 'block';
+  statusEl.style.background = 'var(--bg)';
+  statusEl.style.color = 'var(--text)';
+  statusEl.textContent = 'エクスポート準備中...';
+
+  try {
+    const owners = await dbGetAll('owners');
+    const horses = await dbGetAll('horses');
+    const photos = await dbGetAll('photos');
+
+    const exportData = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      appName: '馬写真管理システム - 北洋ホースクリニック',
+      data: { owners, horses, photos }
+    };
+
+    const jsonStr = JSON.stringify(exportData);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const sizeMB = (blob.size / (1024 * 1024)).toFixed(1);
+
+    // Try native share on mobile (easy to send via AirDrop, iCloud, etc.)
+    const fileName = `馬写真データ_${getMonthStr(new Date())}.horsephoto`;
+
+    if (navigator.share) {
+      try {
+        const file = new File([blob], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: '馬写真管理データ',
+            text: '馬写真管理システムのバックアップデータ',
+            files: [file]
+          });
+          statusEl.style.background = '#e8f5e9';
+          statusEl.style.color = '#2e7d32';
+          statusEl.textContent = `✓ エクスポート完了（${sizeMB}MB / ${photos.length}枚の写真）`;
+          return;
+        }
+      } catch(e) {
+        if (e.name === 'AbortError') {
+          statusEl.textContent = 'キャンセルされました';
+          return;
+        }
+        // Fall through to download
+      }
+    }
+
+    // Fallback: direct download
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    statusEl.style.background = '#e8f5e9';
+    statusEl.style.color = '#2e7d32';
+    statusEl.textContent = `✓ ダウンロード完了（${sizeMB}MB / 馬主${owners.length}件, 馬${horses.length}頭, 写真${photos.length}枚）`;
+  } catch(e) {
+    statusEl.style.background = '#fde8e8';
+    statusEl.style.color = '#c0392b';
+    statusEl.textContent = `エラー: ${e.message}`;
+  }
+}
+
+async function importAllData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+
+  const statusEl = document.getElementById('sync-status');
+  statusEl.style.display = 'block';
+  statusEl.style.background = 'var(--bg)';
+  statusEl.style.color = 'var(--text)';
+  statusEl.textContent = 'ファイルを読み込み中...';
+
+  try {
+    const text = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = () => reject(new Error('ファイルの読み込みに失敗しました'));
+      reader.readAsText(file);
+    });
+
+    const importData = JSON.parse(text);
+
+    // Validate structure
+    if (!importData.data || !importData.data.owners || !importData.data.horses || !importData.data.photos) {
+      throw new Error('無効なデータ形式です');
+    }
+
+    const { owners, horses, photos } = importData.data;
+    const existingOwners = await dbGetAll('owners');
+    const existingHorses = await dbGetAll('horses');
+    const existingPhotos = await dbGetAll('photos');
+
+    // Count what's new
+    const existingOwnerIds = new Set(existingOwners.map(o => o.id));
+    const existingHorseIds = new Set(existingHorses.map(h => h.id));
+    const existingPhotoIds = new Set(existingPhotos.map(p => p.id));
+
+    const newOwners = owners.filter(o => !existingOwnerIds.has(o.id));
+    const newHorses = horses.filter(h => !existingHorseIds.has(h.id));
+    const newPhotos = photos.filter(p => !existingPhotoIds.has(p.id));
+
+    // Also update existing items (in case data was edited on another device)
+    const updatedOwners = owners.filter(o => existingOwnerIds.has(o.id));
+    const updatedHorses = horses.filter(h => existingHorseIds.has(h.id));
+
+    const totalNew = newOwners.length + newHorses.length + newPhotos.length;
+    const totalUpdate = updatedOwners.length + updatedHorses.length;
+
+    if (totalNew === 0 && totalUpdate === 0) {
+      statusEl.style.background = '#fff3e0';
+      statusEl.style.color = '#e65100';
+      statusEl.textContent = 'すべてのデータが既に同期されています（新しいデータはありません）';
+      return;
+    }
+
+    // Confirm with user
+    const msg = `以下のデータをインポートしますか？\n\n` +
+      `新規: 馬主${newOwners.length}件, 馬${newHorses.length}頭, 写真${newPhotos.length}枚\n` +
+      `更新: 馬主${updatedOwners.length}件, 馬${updatedHorses.length}頭\n\n` +
+      `※既存の写真は上書きされません`;
+
+    if (!confirm(msg)) {
+      statusEl.textContent = 'インポートをキャンセルしました';
+      return;
+    }
+
+    statusEl.textContent = 'インポート中...';
+
+    // Import new data
+    let imported = 0;
+    const total = newOwners.length + newHorses.length + newPhotos.length + updatedOwners.length + updatedHorses.length;
+
+    for (const o of newOwners) { await dbPut('owners', o); imported++; }
+    for (const o of updatedOwners) { await dbPut('owners', o); imported++; }
+    for (const h of newHorses) { await dbPut('horses', h); imported++; }
+    for (const h of updatedHorses) { await dbPut('horses', h); imported++; }
+
+    // Photos: import in batches with progress
+    for (let i = 0; i < newPhotos.length; i++) {
+      await dbPut('photos', newPhotos[i]);
+      imported++;
+      if (i % 5 === 0) {
+        statusEl.textContent = `インポート中... ${imported}/${total}`;
+      }
+    }
+
+    statusEl.style.background = '#e8f5e9';
+    statusEl.style.color = '#2e7d32';
+    statusEl.textContent = `✓ インポート完了！（新規: 馬主${newOwners.length}, 馬${newHorses.length}, 写真${newPhotos.length}枚）`;
+
+    showToast('データのインポートが完了しました');
+    refreshAll();
+  } catch(e) {
+    statusEl.style.background = '#fde8e8';
+    statusEl.style.color = '#c0392b';
+    statusEl.textContent = `エラー: ${e.message}`;
+  }
+}
+
+// ===== REPORT TEMPLATES =====
+function getReportGreetings() {
+  return {
+    standard: '平素よりお世話になっております。北洋ホースクリニックです。今月のお馬さんの様子をご報告いたします。',
+    spring: '春の訪れとともに、馬たちも元気に過ごしております。今月の様子をご報告いたします。',
+    summer: '暑い日が続いておりますが、馬たちは暑さに負けず元気に過ごしております。今月の様子をご報告いたします。',
+    autumn: '秋の深まりとともに過ごしやすい季節になりました。馬たちも快適に過ごしております。今月の様子をご報告いたします。',
+    winter: '寒い日が続いておりますが、馬たちは寒さに負けず元気に過ごしております。今月の様子をご報告いたします。',
+    newyear: '新年あけましておめでとうございます。本年もよろしくお願いいたします。年明けの馬たちの様子をご報告いたします。'
+  };
+}
+
+function getReportClosings() {
+  return {
+    standard: '以上、今月の報告とさせていただきます。何かご不明な点がございましたらお気軽にお問い合わせください。\n\n北洋ホースクリニック',
+    request: '以上、今月の報告とさせていただきます。内容をご確認のうえ、ご質問やご要望がございましたらご連絡ください。\n\n北洋ホースクリニック',
+    visit: '以上、今月の報告とさせていただきます。お時間がございましたら、ぜひお馬さんに会いにいらしてください。スタッフ一同お待ちしております。\n\n北洋ホースクリニック',
+    contact: '以上、今月の報告とさせていただきます。\nお問い合わせ先：北洋ホースクリニック\nご不明な点がございましたら、お気軽にご連絡ください。'
+  };
+}
+
+function getHorseCommentTemplates() {
+  return {
+    good: '今月も元気に過ごしております。食欲も旺盛で、体調は良好です。',
+    growth: '順調に成長しております。体格もしっかりしてきました。',
+    training: '調教も順調に進んでおります。日々の成長が感じられます。',
+    rest: '今月はゆっくり休養を取り、リフレッシュの期間としました。',
+    recovery: '体調を崩しておりましたが、現在は回復に向かっております。引き続き経過を観察してまいります。',
+    seasonal: '季節の変わり目ですが、体調を崩すことなく元気に過ごしております。'
+  };
+}
+
+function insertReportGreeting() {
+  const key = document.getElementById('report-greeting-template').value;
+  if (!key) return;
+  const greetings = getReportGreetings();
+  if (greetings[key]) {
+    document.getElementById('report-greeting').value = greetings[key];
+  }
+  document.getElementById('report-greeting-template').value = '';
+}
+
+function insertReportClosing() {
+  const key = document.getElementById('report-closing-template').value;
+  if (!key) return;
+  const closings = getReportClosings();
+  if (closings[key]) {
+    document.getElementById('report-closing').value = closings[key];
+  }
+  document.getElementById('report-closing-template').value = '';
+}
+
+function insertHorseComment(horseId, templateKey) {
+  const templates = getHorseCommentTemplates();
+  const ta = document.getElementById('horse-comment-' + horseId);
+  if (ta && templates[templateKey]) {
+    const current = ta.value.trim();
+    ta.value = current ? current + '\n' + templates[templateKey] : templates[templateKey];
+  }
+  // Reset select
+  const sel = document.getElementById('horse-comment-tpl-' + horseId);
+  if (sel) sel.value = '';
+}
+
+// ===== SHARE FUNCTIONS =====
+async function getSelectedPhotoBlobs() {
+  const ids = [...lineSelectedPhotos];
+  const photos = await dbGetAll('photos');
+  const blobs = [];
+  for (const id of ids) {
+    const p = photos.find(x => x.id === id);
+    if (!p) continue;
+    const resp = await fetch(p.data);
+    const blob = await resp.blob();
+    blobs.push({ blob, name: `photo_${p.id}.jpg`, photo: p });
+  }
+  return blobs;
+}
+
+async function shareNative() {
+  if (!navigator.share) {
+    showToast('このブラウザは共有機能に対応していません。ダウンロードをお使いください。');
+    return;
+  }
+  try {
+    const items = await getSelectedPhotoBlobs();
+    const files = items.map(item => new File([item.blob], item.name, { type: 'image/jpeg' }));
+    const msg = getSendMessage();
+
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({
+        title: '馬の写真',
+        text: msg || '北洋ホースクリニックより',
+        files: files
+      });
+      showToast('共有しました');
+    } else {
+      showToast('ファイル共有に対応していません。ダウンロードをお使いください。');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') showToast('共有がキャンセルされました');
+  }
+}
+
+async function shareViaMessages() {
+  const msg = getSendMessage();
+  await downloadPhotosById([...lineSelectedPhotos]);
+  if (msg) {
+    // Open SMS with pre-filled message
+    const encoded = encodeURIComponent(msg);
+    window.open(`sms:?body=${encoded}`);
+    showToast('メッセージアプリを開きました。写真を添付してください。');
+  } else {
+    showToast('写真を保存しました。メッセージアプリで写真を添付して送信してください。');
+  }
+}
+
+async function shareViaSMS() {
+  const msg = getSendMessage();
+  await downloadPhotosById([...lineSelectedPhotos]);
+  const encoded = encodeURIComponent(msg || '北洋ホースクリニックより、お馬さんの写真をお送りします。');
+  window.open(`sms:?body=${encoded}`);
+  showToast('SMSを開きました。写真を添付して送信してください。');
+}
+
+async function shareViaEmail() {
+  await downloadPhotosById([...lineSelectedPhotos]);
+  const owners = await dbGetAll('owners');
+  const ownerId = document.getElementById('line-owner-select').value;
+  const owner = owners.find(o => o.id === ownerId);
+  const msg = getSendMessage();
+  const subject = encodeURIComponent(`${formatMonth(lineMonth)} 馬の写真 - 北洋ホースクリニック`);
+  const body = encodeURIComponent(msg || `${owner?.name || ''}様\n\n${formatMonth(lineMonth)}の馬の写真をお送りします。\n写真は添付ファイルをご確認ください。\n\n北洋ホースクリニック`);
+  window.open(`mailto:?subject=${subject}&body=${body}`);
+  showToast('メールを開きました。ダウンロードした写真を添付してください。');
+}
+
+// Update shareToLine to also try native share first on mobile
+async function shareToLineUpdated() {
+  const msg = getSendMessage();
+  if (navigator.share) {
+    try {
+      const items = await getSelectedPhotoBlobs();
+      const files = items.map(item => new File([item.blob], item.name, { type: 'image/jpeg' }));
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, text: msg || undefined });
+        showToast('共有しました');
+        return;
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') { /* fall through to download */ }
+      else return;
+    }
+  }
+  if (msg) {
+    await navigator.clipboard.writeText(msg).catch(() => {});
+    showToast('メッセージをコピーしました。');
+  }
+  await downloadPhotosById([...lineSelectedPhotos]);
+  showToast('写真を保存しました。LINEアプリから送信してください。');
+}
+
+// ===== DRAG & DROP =====
+const uploadArea = document.getElementById('upload-area');
+uploadArea.addEventListener('dragover', (e) => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const dt = new DataTransfer();
+  for (const f of e.dataTransfer.files) if (f.type.startsWith('image/')) dt.items.add(f);
+  document.getElementById('file-input').files = dt.files;
+  handleFileSelect({ target: { files: dt.files, value: '' } });
+});
+
+// ===== LINE FEATURES =====
+let lineMonth = getMonthStr(new Date());
+let lineSelectedPhotos = new Set();
+
+function changeLineMonth(delta) {
+  const [y, m] = lineMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  lineMonth = getMonthStr(d);
+  document.getElementById('line-month-label').textContent = formatMonth(lineMonth);
+  loadLinePhotos();
+}
+
+async function loadLinePhotos() {
+  const ownerId = document.getElementById('line-owner-select').value;
+  if (!ownerId) {
+    document.getElementById('line-photos-container').innerHTML = '';
+    document.getElementById('line-selected-info').style.display = 'none';
+    return;
+  }
+
+  const photos = await dbGetAll('photos');
+  const horses = await dbGetAll('horses');
+  const filtered = photos.filter(p => p.ownerId === ownerId && p.month === lineMonth);
+
+  lineSelectedPhotos.clear();
+
+  if (filtered.length === 0) {
+    document.getElementById('line-photos-container').innerHTML =
+      '<div class="empty-state"><p>この月の写真はありません</p></div>';
+    document.getElementById('line-selected-info').style.display = 'none';
+    return;
+  }
+
+  // Group by horse
+  const grouped = {};
+  for (const p of filtered) {
+    const hName = p.horseId ? (horses.find(h => h.id === p.horseId)?.name || '不明') : '未分類';
+    if (!grouped[hName]) grouped[hName] = [];
+    grouped[hName].push(p);
+  }
+
+  let html = '';
+  for (const [horseName, photos] of Object.entries(grouped)) {
+    html += `<div class="card" style="margin-bottom:12px;">
+      <h4 style="font-size:14px; margin-bottom:8px;">${horseName}</h4>
+      <div class="photo-grid">
+        ${photos.map(p => `
+          <div class="photo-item" data-line-id="${p.id}" onclick="toggleLinePhoto('${p.id}')">
+            <img src="${p.thumbnail}" alt="">
+            <div class="check"></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  document.getElementById('line-photos-container').innerHTML = html;
+  updateLineSelectionUI();
+}
+
+function toggleLinePhoto(id) {
+  if (lineSelectedPhotos.has(id)) lineSelectedPhotos.delete(id);
+  else lineSelectedPhotos.add(id);
+  updateLineSelectionUI();
+}
+
+function updateLineSelectionUI() {
+  document.querySelectorAll('[data-line-id]').forEach(el => {
+    el.classList.toggle('selected', lineSelectedPhotos.has(el.dataset.lineId));
+  });
+  const info = document.getElementById('line-selected-info');
+  if (lineSelectedPhotos.size > 0) {
+    info.style.display = 'block';
+    document.getElementById('line-selected-count').textContent = lineSelectedPhotos.size;
+  } else {
+    info.style.display = 'none';
+  }
+}
+
+async function shareToLine() {
+  await shareToLineUpdated();
+}
+
+async function shareToLineFromGallery() {
+  await downloadPhotosById([...selectedPhotos]);
+  showToast('写真をダウンロードしました。LINEアプリから送信してください。');
+  clearSelection();
+}
+
+async function downloadSelected() {
+  await downloadPhotosById([...lineSelectedPhotos]);
+}
+
+async function downloadPhotosById(ids) {
+  const photos = await dbGetAll('photos');
+  const horses = await dbGetAll('horses');
+  const owners = await dbGetAll('owners');
+
+  for (const id of ids) {
+    const p = photos.find(x => x.id === id);
+    if (!p) continue;
+    const horseName = p.horseId ? (horses.find(h => h.id === p.horseId)?.name || '') : '';
+    const ownerName = owners.find(o => o.id === p.ownerId)?.name || '';
+
+    const link = document.createElement('a');
+    link.href = p.data;
+    link.download = `${ownerName}_${horseName}_${p.id}.jpg`;
+    link.click();
+    // Small delay between downloads
+    await new Promise(r => setTimeout(r, 200));
+  }
+}
+
+// ===== GROWTH RECORD =====
+let selectedGrowthHorse = null;
+let collageLayout = 'grid';
+let collageMonthPhotos = []; // [{month, photo}]
+
+async function refreshGrowth() {
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('growth-owner-select');
+  const current = select.value;
+  select.innerHTML = '<option value="">-- 馬主を選択 --</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  if (current) { select.value = current; loadGrowthHorses(); }
+}
+
+async function loadGrowthHorses() {
+  const ownerId = document.getElementById('growth-owner-select').value;
+  const grid = document.getElementById('growth-horse-grid');
+  const timelineContainer = document.getElementById('growth-timeline-container');
+  const emptyState = document.getElementById('growth-empty');
+
+  if (!ownerId) {
+    grid.innerHTML = '';
+    timelineContainer.style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+  const ownerHorses = horses.filter(h => h.ownerId === ownerId);
+
+  if (ownerHorses.length === 0) {
+    grid.innerHTML = '<p style="font-size:13px; color:var(--text-light); grid-column:1/-1;">この馬主の馬が登録されていません</p>';
+    timelineContainer.style.display = 'none';
+    emptyState.style.display = 'none';
+    return;
+  }
+
+  grid.innerHTML = ownerHorses.map(h => {
+    const cnt = photos.filter(p => p.horseId === h.id).length;
+    const months = new Set(photos.filter(p => p.horseId === h.id).map(p => p.month)).size;
+    return `<div class="horse-select-card ${selectedGrowthHorse === h.id ? 'active' : ''}" onclick="selectGrowthHorse('${h.id}')">
+      <div class="horse-icon" style="background:${h.color}; color:white;">馬</div>
+      <div class="name">${h.name}</div>
+      <div class="sub">${cnt}枚 / ${months}ヶ月</div>
+    </div>`;
+  }).join('');
+
+  if (selectedGrowthHorse) {
+    loadGrowthTimeline(selectedGrowthHorse);
+  } else {
+    timelineContainer.style.display = 'none';
+    emptyState.style.display = 'block';
+  }
+}
+
+function selectGrowthHorse(horseId) {
+  selectedGrowthHorse = horseId;
+  loadGrowthHorses();
+}
+
+async function loadGrowthTimeline(horseId) {
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+  const horse = horses.find(h => h.id === horseId);
+  if (!horse) return;
+
+  const horsePhotos = photos.filter(p => p.horseId === horseId)
+    .sort((a, b) => a.month.localeCompare(b.month) || a.uploadedAt.localeCompare(b.uploadedAt));
+
+  document.getElementById('growth-horse-name').textContent = `${horse.name} の成長記録`;
+  document.getElementById('growth-photo-count').textContent = `全${horsePhotos.length}枚`;
+
+  const container = document.getElementById('growth-timeline-container');
+  const timeline = document.getElementById('growth-timeline');
+  const empty = document.getElementById('growth-empty');
+
+  if (horsePhotos.length === 0) {
+    container.style.display = 'none';
+    empty.style.display = 'block';
+    empty.querySelector('p').textContent = 'この馬の写真はまだありません';
+    return;
+  }
+
+  container.style.display = 'block';
+  empty.style.display = 'none';
+
+  // Group by month
+  const byMonth = {};
+  for (const p of horsePhotos) {
+    if (!byMonth[p.month]) byMonth[p.month] = [];
+    byMonth[p.month].push(p);
+  }
+
+  const months = Object.keys(byMonth).sort();
+
+  // Build timeline HTML
+  timeline.innerHTML = months.map(month => {
+    const mPhotos = byMonth[month];
+    // Show capture dates for this month
+    const dates = mPhotos.filter(p => p.capturedDateStr).map(p => {
+      const d = p.capturedDateStr.split(' ')[0]; // "2024年3月15日"
+      return d.replace(/(\d+)年(\d+)月(\d+)日/, '$2/$3');
+    });
+    const uniqueDates = [...new Set(dates)];
+    const dateInfo = uniqueDates.length > 0 ? `<span style="font-size:12px; opacity:0.7; margin-left:8px;">撮影: ${uniqueDates.join(', ')}</span>` : '';
+
+    return `<div class="timeline-item">
+      <div class="timeline-month">${formatMonth(month)}${dateInfo}</div>
+      <div class="timeline-photos">
+        ${mPhotos.map(p => {
+          const title = horse.name + (p.capturedDateStr ? ' - ' + p.capturedDateStr : ' - ' + formatMonth(p.month));
+          return `<img src="${p.thumbnail}" onclick="openLightbox('${p.data}', '${title}')" alt="">`;
+        }).join('')}
+      </div>
+      ${mPhotos.some(p => p.memo) ? `<div class="timeline-memo">${mPhotos.filter(p=>p.memo).map(p=>p.memo).join(', ')}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Prepare collage data: pick first photo from each month
+  collageMonthPhotos = months.map(month => ({
+    month,
+    photo: byMonth[month][0]
+  }));
+
+  // Show collage section if more than 1 month
+  const collageSection = document.getElementById('growth-collage-section');
+  if (months.length >= 2) {
+    collageSection.style.display = 'block';
+    document.getElementById('collage-title').value = `${horse.name} の成長記録`;
+    updateCollagePreview();
+  } else {
+    collageSection.style.display = 'none';
+  }
+}
+
+function setCollageLayout(layout) {
+  collageLayout = layout;
+  document.querySelectorAll('#collage-layout-options .chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.layout === layout);
+  });
+  updateCollagePreview();
+}
+
+async function updateCollagePreview() {
+  if (collageMonthPhotos.length < 2) return;
+
+  const canvas = document.getElementById('collage-canvas');
+  const ctx = canvas.getContext('2d');
+  const title = document.getElementById('collage-title').value.trim();
+  const items = collageMonthPhotos;
+  const n = items.length;
+
+  // Load all images first
+  const images = await Promise.all(items.map(item => {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = item.photo.data;
+    });
+  }));
+
+  const validItems = items.filter((_, i) => images[i] !== null);
+  const validImages = images.filter(img => img !== null);
+  const count = validItems.length;
+
+  if (count < 2) return;
+
+  // Canvas sizing
+  const cellSize = 300;
+  const padding = 8;
+  const headerH = title ? 60 : 20;
+  const labelH = 32;
+  const footerH = 30;
+
+  let canvasW, canvasH, cols, rows;
+
+  if (collageLayout === 'horizontal') {
+    cols = count;
+    rows = 1;
+    canvasW = cols * (cellSize + padding) + padding;
+    canvasH = headerH + cellSize + labelH + footerH + padding;
+  } else if (collageLayout === 'vertical') {
+    cols = 1;
+    rows = count;
+    canvasW = cellSize + padding * 2;
+    canvasH = headerH + rows * (cellSize + labelH + padding) + footerH;
+  } else { // grid
+    cols = Math.ceil(Math.sqrt(count));
+    rows = Math.ceil(count / cols);
+    canvasW = cols * (cellSize + padding) + padding;
+    canvasH = headerH + rows * (cellSize + labelH + padding) + footerH;
+  }
+
+  canvas.width = canvasW;
+  canvas.height = canvasH;
+
+  // Background
+  ctx.fillStyle = '#f5f3ef';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  // Title
+  if (title) {
+    ctx.fillStyle = '#2c5f2d';
+    ctx.font = 'bold 28px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, canvasW / 2, 42);
+  }
+
+  // Draw each photo
+  for (let i = 0; i < count; i++) {
+    const img = validImages[i];
+    const item = validItems[i];
+
+    let x, y;
+    if (collageLayout === 'horizontal') {
+      x = padding + i * (cellSize + padding);
+      y = headerH;
+    } else if (collageLayout === 'vertical') {
+      x = padding;
+      y = headerH + i * (cellSize + labelH + padding);
+    } else {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      x = padding + col * (cellSize + padding);
+      y = headerH + row * (cellSize + labelH + padding);
+    }
+
+    // Photo (square crop from center)
+    ctx.save();
+    ctx.beginPath();
+    roundRect(ctx, x, y, cellSize, cellSize, 8);
+    ctx.clip();
+
+    const srcSize = Math.min(img.width, img.height);
+    const sx = (img.width - srcSize) / 2;
+    const sy = (img.height - srcSize) / 2;
+    ctx.drawImage(img, sx, sy, srcSize, srcSize, x, y, cellSize, cellSize);
+    ctx.restore();
+
+    // Month label
+    ctx.fillStyle = '#2c5f2d';
+    ctx.font = 'bold 16px "Hiragino Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(formatMonth(item.month), x + cellSize / 2, y + cellSize + 22);
+
+    // Arrow between photos (except last)
+    if (i < count - 1 && collageLayout === 'horizontal') {
+      ctx.fillStyle = '#d4a843';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('→', x + cellSize + padding / 2, y + cellSize / 2);
+    }
+    if (i < count - 1 && collageLayout === 'vertical') {
+      ctx.fillStyle = '#d4a843';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('↓', x + cellSize / 2, y + cellSize + labelH + padding / 2 + 4);
+    }
+  }
+
+  // Footer
+  ctx.fillStyle = '#999';
+  ctx.font = '12px "Hiragino Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('北洋ホースクリニック', canvasW / 2, canvasH - 10);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+}
+
+function downloadCollage() {
+  const canvas = document.getElementById('collage-canvas');
+  const title = document.getElementById('collage-title').value.trim() || '成長記録';
+  const link = document.createElement('a');
+  link.download = `${title}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('成長記録画像を保存しました');
+}
+
+async function downloadCollageForLine() {
+  const canvas = document.getElementById('collage-canvas');
+  const title = document.getElementById('collage-title').value.trim() || '成長記録';
+
+  // Try native share first (works great on smartphones)
+  if (navigator.share) {
+    try {
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+      const file = new File([blob], `${title}.jpg`, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: title });
+        showToast('共有しました');
+        return;
+      }
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+
+  // Fallback: download
+  const link = document.createElement('a');
+  link.download = `${title}.jpg`;
+  link.href = canvas.toDataURL('image/jpeg', 0.92);
+  link.click();
+  showToast('画像を保存しました。お使いのアプリから送信してください。');
+}
+
+// ===== REPORT =====
+let reportMonth = getMonthStr(new Date());
+
+function changeReportMonth(delta) {
+  const [y, m] = reportMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  reportMonth = getMonthStr(d);
+  document.getElementById('report-month-label').textContent = formatMonth(reportMonth);
+  loadReportPreview();
+}
+
+async function loadReportPreview() {
+  const ownerId = document.getElementById('report-owner-select').value;
+  if (!ownerId) {
+    document.getElementById('report-preview').style.display = 'none';
+    return;
+  }
+
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+
+  const owner = owners.find(o => o.id === ownerId);
+  const ownerHorses = horses.filter(h => h.ownerId === ownerId);
+  const monthPhotos = photos.filter(p => p.ownerId === ownerId && p.month === reportMonth);
+
+  document.getElementById('report-title').textContent = `${owner.name}様 - ${formatMonth(reportMonth)}報告書`;
+
+  let html = '';
+  for (const h of ownerHorses) {
+    const hPhotos = monthPhotos.filter(p => p.horseId === h.id);
+    html += `<div style="margin-bottom:16px; padding:12px; background:var(--bg); border-radius:8px;">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+        <div class="horse-color" style="background:${h.color}"></div>
+        <strong style="font-size:14px;">${h.name}</strong>
+        <span style="font-size:12px; color:var(--text-light);">${hPhotos.length}枚</span>
+      </div>
+      ${hPhotos.length > 0 ? `<div class="photo-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:8px;">
+        ${hPhotos.slice(0,4).map(p => `<div class="photo-item"><img src="${p.thumbnail}"></div>`).join('')}
+      </div>` : '<p style="font-size:12px; color:var(--text-light); margin-bottom:8px;">写真なし</p>'}
+      <div class="form-group" style="margin-bottom:4px;">
+        <label style="font-size:11px;">${h.name}のコメント</label>
+        <select id="horse-comment-tpl-${h.id}" onchange="insertHorseComment('${h.id}', this.value)" style="font-size:12px; padding:6px; margin-bottom:4px;">
+          <option value="">-- 定型文 --</option>
+          <option value="good">元気・体調良好</option>
+          <option value="growth">成長報告</option>
+          <option value="training">調教報告</option>
+          <option value="rest">休養中</option>
+          <option value="recovery">回復中</option>
+          <option value="seasonal">季節の変わり目</option>
+        </select>
+        <textarea id="horse-comment-${h.id}" rows="2" placeholder="${h.name}の今月の様子を入力..." style="font-size:13px;"></textarea>
+      </div>
+    </div>`;
+  }
+
+  // Unassigned photos
+  const unassigned = monthPhotos.filter(p => !p.horseId);
+  if (unassigned.length > 0) {
+    html += `<div style="margin-bottom:12px; padding:10px; background:var(--bg); border-radius:8px;">
+      <strong style="font-size:14px;">未分類</strong>
+      <span style="font-size:12px; color:var(--text-light);">${unassigned.length}枚</span>
+    </div>`;
+  }
+
+  document.getElementById('report-horses-preview').innerHTML = html;
+  document.getElementById('report-preview').style.display = 'block';
+}
+
+async function generateReport() {
+  const ownerId = document.getElementById('report-owner-select').value;
+  if (!ownerId) return;
+
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+
+  const owner = owners.find(o => o.id === ownerId);
+  const ownerHorses = horses.filter(h => h.ownerId === ownerId);
+  const monthPhotos = photos.filter(p => p.ownerId === ownerId && p.month === reportMonth);
+
+  const greeting = (document.getElementById('report-greeting')?.value || '').trim();
+  const closing = (document.getElementById('report-closing')?.value || '').trim();
+
+  // Collect horse comments
+  const horseComments = {};
+  for (const h of ownerHorses) {
+    const ta = document.getElementById('horse-comment-' + h.id);
+    if (ta && ta.value.trim()) horseComments[h.id] = ta.value.trim();
+  }
+
+  let reportHtml = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>${owner.name}様 月次報告書 - ${formatMonth(reportMonth)}</title>
+<style>
+  body { font-family: 'Hiragino Sans', sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; color: #333; line-height: 1.7; }
+  .header-bar { background: #2c5f2d; color: white; padding: 24px; border-radius: 8px; margin-bottom: 30px; }
+  .header-bar h1 { margin: 0; font-size: 22px; }
+  .header-bar p { margin: 4px 0 0; opacity: 0.8; font-size: 14px; }
+  .greeting { margin-bottom: 30px; font-size: 15px; white-space: pre-wrap; }
+  .horse-section { margin-bottom: 30px; page-break-inside: avoid; }
+  .horse-title { font-size: 18px; border-bottom: 2px solid #2c5f2d; padding-bottom: 6px; margin-bottom: 16px; }
+  .horse-comment { margin-top: 12px; padding: 12px 16px; background: #f5f3ef; border-left: 4px solid #2c5f2d; border-radius: 4px; font-size: 14px; white-space: pre-wrap; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .photo-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+  .meta { font-size: 12px; color: #888; margin-top: 4px; }
+  .closing { margin-top: 30px; font-size: 15px; white-space: pre-wrap; }
+  .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #ddd; font-size: 12px; color: #888; text-align: center; }
+  @media print { body { padding: 10px; } .horse-section { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="header-bar">
+  <h1>${owner.name}様 月次報告書</h1>
+  <p>${formatMonth(reportMonth)} - 北洋ホースクリニック</p>
+</div>`;
+
+  if (greeting) {
+    reportHtml += `<div class="greeting">${escapeHtml(greeting)}</div>`;
+  }
+
+  for (const h of ownerHorses) {
+    const hPhotos = monthPhotos.filter(p => p.horseId === h.id);
+    if (hPhotos.length === 0 && !horseComments[h.id]) continue;
+    reportHtml += `
+<div class="horse-section">
+  <h2 class="horse-title">${h.name}（${h.gender}）</h2>`;
+    if (hPhotos.length > 0) {
+      reportHtml += `
+  <div class="photo-grid">
+    ${hPhotos.map(p => `<img src="${p.data}" alt="${h.name}">`).join('')}
+  </div>`;
+    }
+    if (horseComments[h.id]) {
+      reportHtml += `<div class="horse-comment">${escapeHtml(horseComments[h.id])}</div>`;
+    }
+    if (hPhotos.some(p => p.memo)) {
+      reportHtml += `<p class="meta">メモ: ${hPhotos.filter(p=>p.memo).map(p=>p.memo).join(', ')}</p>`;
+    }
+    reportHtml += `</div>`;
+  }
+
+  if (closing) {
+    reportHtml += `<div class="closing">${escapeHtml(closing)}</div>`;
+  }
+
+  reportHtml += `
+<div class="footer">
+  <p>北洋ホースクリニック - ${formatMonth(reportMonth)} 報告書</p>
+  <p>作成日: ${new Date().toLocaleDateString('ja-JP')}</p>
+</div>
+</body></html>`;
+
+  const blob = new Blob([reportHtml], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${owner.name}_${reportMonth}_報告書.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('報告書をダウンロードしました');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML.replace(/\n/g, '<br>');
+}
+
+// ===== REFRESH FUNCTIONS =====
+async function refreshHome() {
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+
+  document.getElementById('stat-owners').textContent = owners.length;
+  document.getElementById('stat-horses').textContent = horses.length;
+  document.getElementById('stat-photos').textContent = photos.length;
+
+  // Refresh Google Drive selector
+  refreshGdriveSelector();
+
+  // Recent photos
+  const recent = photos.sort((a,b) => b.uploadedAt.localeCompare(a.uploadedAt)).slice(0, 8);
+  if (recent.length === 0) {
+    document.getElementById('recent-photos').innerHTML = '';
+    document.getElementById('recent-empty').style.display = 'block';
+  } else {
+    document.getElementById('recent-empty').style.display = 'none';
+    document.getElementById('recent-photos').innerHTML = recent.map(p => {
+      const horse = horses.find(h => h.id === p.horseId);
+      const dateTag = p.capturedDateStr ? p.capturedDateStr.split(' ')[0].replace(/(\d+)年(\d+)月(\d+)日/, '$2/$3') : '';
+      return `<div class="photo-item" onclick="openLightbox('${p.data}', '${horse?.name || ''}${p.capturedDateStr ? ' (' + p.capturedDateStr + ')' : ''}')">
+        <img src="${p.thumbnail}" alt="">
+        <div class="horse-tag">${horse ? horse.name : ''}${dateTag ? (horse ? ' ' : '') + dateTag : ''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Owner list
+  const el = document.getElementById('home-owners');
+  if (owners.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>馬主が登録されていません</p></div>';
+  } else {
+    el.innerHTML = owners.map(o => {
+      const oHorses = horses.filter(h => h.ownerId === o.id);
+      const oPhotos = photos.filter(p => p.ownerId === o.id);
+      return `<div class="card owner-card" onclick="showPage('owners')">
+        <div class="owner-avatar">${o.name.charAt(0)}</div>
+        <div class="owner-info">
+          <h3>${o.name}</h3>
+          <p>${oHorses.length}頭 / ${oPhotos.length}枚の写真</p>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+async function refreshPhotos() {
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+
+  // Update quick capture selectors
+  await initQuickCapture();
+
+  // Update assign selectors
+  const assignOwner = document.getElementById('assign-owner');
+  assignOwner.innerHTML = '<option value="">-- 選択 --</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+
+  // Filter bar
+  const filterBar = document.getElementById('photo-filter-bar');
+  let filters = [{ id: 'all', label: 'すべて' }];
+  owners.forEach(o => filters.push({ id: 'owner_' + o.id, label: o.name }));
+  filterBar.innerHTML = filters.map(f =>
+    `<div class="chip ${currentFilter === f.id ? 'active' : ''}" onclick="setFilter('${f.id}')">${f.label}</div>`
+  ).join('');
+
+  // Photo gallery
+  let filtered = photos;
+  if (currentFilter.startsWith('owner_')) {
+    const oid = currentFilter.replace('owner_', '');
+    filtered = photos.filter(p => p.ownerId === oid);
+  }
+  filtered.sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt));
+
+  document.getElementById('photo-count-label').textContent = `${filtered.length}枚`;
+
+  if (filtered.length === 0) {
+    document.getElementById('photo-gallery').innerHTML = '';
+    document.getElementById('gallery-empty').style.display = 'block';
+  } else {
+    document.getElementById('gallery-empty').style.display = 'none';
+    document.getElementById('photo-gallery').innerHTML = filtered.map(p => {
+      const horse = horses.find(h => h.id === p.horseId);
+      const dateTag = p.capturedDateStr ? p.capturedDateStr.split(' ')[0].replace(/(\d+)年(\d+)月(\d+)日/, '$2/$3') : '';
+      return `<div class="photo-item ${selectedPhotos.has(p.id) ? 'selected' : ''}" data-id="${p.id}"
+        onclick="togglePhotoSelect('${p.id}')">
+        <img src="${p.thumbnail}" alt="">
+        <div class="check"></div>
+        <div class="horse-tag">${horse ? horse.name : ''}${dateTag ? (horse ? ' ' : '') + dateTag : ''}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function setFilter(id) {
+  currentFilter = id;
+  refreshPhotos();
+}
+
+async function refreshOwners() {
+  const owners = await dbGetAll('owners');
+  const horses = await dbGetAll('horses');
+  const photos = await dbGetAll('photos');
+  const el = document.getElementById('owners-list');
+
+  if (owners.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>馬主が登録されていません<br>「+ 馬主追加」から登録してください</p></div>';
+    return;
+  }
+
+  el.innerHTML = owners.map(o => {
+    const oHorses = horses.filter(h => h.ownerId === o.id);
+    const oPhotos = photos.filter(p => p.ownerId === o.id);
+
+    return `<div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:10px;">
+        <div style="display:flex; gap:10px; align-items:center;">
+          <div class="owner-avatar">${o.name.charAt(0)}</div>
+          <div>
+            <h3 style="font-size:15px;">${o.name}</h3>
+            <p style="font-size:12px; color:var(--text-light);">${o.line ? 'LINE: ' + o.line : ''} ${oPhotos.length}枚</p>
+          </div>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-sm btn-outline" onclick="openOwnerModal('${o.id}')">編集</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteOwner('${o.id}')">削除</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        ${oHorses.map(h => {
+          const hPhotos = photos.filter(p => p.horseId === h.id);
+          return `<div class="horse-item">
+            <div class="horse-color" style="background:${h.color}"></div>
+            <div class="horse-info">
+              <div class="name">${h.name} ${h.refPhotos && h.refPhotos.length > 0 ? '<span class="ref-photo-badge">AI</span>' : ''}</div>
+              <div class="detail">${h.gender} / ${hPhotos.length}枚</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm btn-outline" onclick="openHorseModal('${o.id}','${h.id}')">編集</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteHorse('${h.id}')">削除</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <button class="btn btn-sm btn-accent" onclick="openHorseModal('${o.id}')">+ 馬を追加</button>
+    </div>`;
+  }).join('');
+}
+
+async function refreshLine() {
+  document.getElementById('line-month-label').textContent = formatMonth(lineMonth);
+
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('line-owner-select');
+  const current = select.value;
+  select.innerHTML = '<option value="">-- 馬主を選択 --</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  if (current) select.value = current;
+  loadLinePhotos();
+}
+
+async function refreshReport() {
+  document.getElementById('report-month-label').textContent = formatMonth(reportMonth);
+
+  const owners = await dbGetAll('owners');
+  const select = document.getElementById('report-owner-select');
+  const current = select.value;
+  select.innerHTML = '<option value="">-- 馬主を選択 --</option>' +
+    owners.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  if (current) select.value = current;
+  loadReportPreview();
+}
+
+function refreshAll() {
+  const activePage = document.querySelector('.page.active')?.id?.replace('page-', '');
+  if (activePage) showPage(activePage);
+}
+
+// ===== iOS GLOBAL TOUCH-TO-CLICK FIX =====
+// Nuclear fix: iOS Safari often ignores onclick on non-button/anchor elements.
+// This system intercepts ALL touch events and manually fires the onclick handler.
+(function() {
+  let touchStartX = 0, touchStartY = 0;
+  let touchMoved = false;
+
+  document.addEventListener('touchstart', function(e) {
+    touchMoved = false;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    const dx = Math.abs(e.touches[0].clientX - touchStartX);
+    const dy = Math.abs(e.touches[0].clientY - touchStartY);
+    if (dx > 10 || dy > 10) touchMoved = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (touchMoved) return; // Was a scroll, not a tap
+
+    // Find the nearest element with onclick
+    let target = e.target;
+    let onclickEl = null;
+    while (target && target !== document.body) {
+      if (target.getAttribute && target.getAttribute('onclick')) {
+        onclickEl = target;
+        break;
+      }
+      target = target.parentElement;
+    }
+
+    if (!onclickEl) return;
+
+    // Skip if it's already a proper interactive element that handles click natively
+    const tag = onclickEl.tagName;
+    if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT') return;
+
+    // Prevent the default and ghost click
+    e.preventDefault();
+
+    // Execute the onclick handler directly
+    const onclickStr = onclickEl.getAttribute('onclick');
+    if (onclickStr) {
+      try {
+        const fn = new Function('event', onclickStr);
+        fn.call(onclickEl, e);
+      } catch (ex) {
+        console.error('onclick execution error:', ex);
+      }
+    }
+  }, { passive: false });
+})();
+
+// Long-press on photo to view full size (replaces dblclick which doesn't work on iOS)
+let longPressTimer = null;
+let longPressTriggered = false;
+
+document.addEventListener('touchstart', function(e) {
+  const photoItem = e.target.closest('.photo-item[data-id]');
+  if (!photoItem) return;
+  longPressTriggered = false;
+  longPressTimer = setTimeout(() => {
+    longPressTriggered = true;
+    const photoId = photoItem.dataset.id;
+    showPhotoLightbox(photoId);
+  }, 500);
+}, { passive: true });
+
+document.addEventListener('touchend', function(e) {
+  if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+  if (longPressTriggered) { e.preventDefault(); longPressTriggered = false; }
+});
+
+document.addEventListener('touchmove', function() {
+  if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+}, { passive: true });
+
+async function showPhotoLightbox(photoId) {
+  const photos = await dbGetAll('photos');
+  const horses = await dbGetAll('horses');
+  const p = photos.find(x => x.id === photoId);
+  if (!p) return;
+  const horse = horses.find(h => h.id === p.horseId);
+  const details = (horse ? horse.name : '') + (p.capturedDateStr ? '<br>' + p.capturedDateStr : '');
+  openLightbox(p.data, details || '写真');
+}
+
+// ===== STARTUP DIAGNOSTIC =====
+// Show a visible indicator so user can tell if JS is running
+function showStartupStatus() {
+  // If we can see this, JS is working
+  const header = document.querySelector('.header .subtitle');
+  if (header) header.textContent = '北洋ホースクリニック ✓ アプリ動作中';
+
+  // Check IndexedDB
+  if (!window.indexedDB) {
+    document.body.innerHTML = '<div style="padding:40px 20px; text-align:center; font-family:sans-serif;">' +
+      '<h2 style="color:#c0392b;">エラー</h2>' +
+      '<p style="margin:16px 0;">このブラウザではデータベースが使用できません。</p>' +
+      '<p>SafariでHTTPサーバー経由で開いてください。</p>' +
+      '<p style="margin-top:20px; font-size:13px; color:#888;">ファイルアプリから直接開いた場合は動作しない可能性があります。</p>' +
+      '</div>';
+  }
+}
+
+// ===== INIT =====
+async function init() {
+  showStartupStatus();
+  try {
+    await openDB();
+    refreshHome();
+  } catch(e) {
+    document.body.innerHTML = '<div style="padding:40px 20px; text-align:center; font-family:sans-serif;">' +
+      '<h2 style="color:#c0392b;">データベースエラー</h2>' +
+      '<p style="margin:16px 0;">データベースの初期化に失敗しました。</p>' +
+      '<p>HTTPサーバー経由でアクセスしてください。</p>' +
+      '<p style="margin-top:16px; font-size:12px; color:#888;">エラー: ' + e.message + '</p>' +
+      '</div>';
+  }
+}
+
+init();
+
+// ===== PWA Service Worker Registration =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').then(function(reg) {
+      console.log('SW registered:', reg.scope);
+    }).catch(function(err) {
+      console.log('SW registration failed (OK for local use):', err);
+    });
+  });
+}
+
+// ===== iOS PWA Install Prompt =====
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+</script>
+</body>
+</html>
